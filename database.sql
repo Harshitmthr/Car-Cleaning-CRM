@@ -36,6 +36,15 @@ CREATE TABLE `users` (
   FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Table structure for table `locations` (Areas/Zones)
+CREATE TABLE `locations` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(100) NOT NULL,
+  `description` text,
+  `created_at` timestamp DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Table structure for table `customers`
 CREATE TABLE `customers` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
@@ -56,16 +65,23 @@ CREATE TABLE `customers` (
   `created_at` timestamp DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `mobile` (`mobile`),
-  UNIQUE KEY `email` (`email`)
+  UNIQUE KEY `email` (`email`),
+  FOREIGN KEY (`area_id`) REFERENCES `locations` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Table structure for table `locations` (Areas/Zones)
-CREATE TABLE `locations` (
+-- Table structure for table `leads`
+CREATE TABLE `leads` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `name` varchar(100) NOT NULL,
-  `description` text,
+  `mobile` varchar(20) NOT NULL,
+  `area_id` int(11) DEFAULT NULL,
+  `vehicle_details` text,
+  `source` varchar(50) DEFAULT NULL,
+  `stage` enum('New Lead','Contacted','Follow-Up','Interested','Trial Scheduled','Converted','Lost') DEFAULT 'New Lead',
+  `notes` text,
   `created_at` timestamp DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (`id`)
+  PRIMARY KEY (`id`),
+  FOREIGN KEY (`area_id`) REFERENCES `locations` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- Table structure for table `vehicles`
@@ -96,11 +112,116 @@ CREATE TABLE `packages` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Table structure for table `attendance`
+CREATE TABLE `attendance` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL,
+  `date` date NOT NULL,
+  `check_in` datetime DEFAULT NULL,
+  `check_out` datetime DEFAULT NULL,
+  `lat` varchar(50) DEFAULT NULL,
+  `lng` varchar(50) DEFAULT NULL,
+  `photo_in` varchar(255) DEFAULT NULL,
+  `photo_out` varchar(255) DEFAULT NULL,
+  `status` enum('Present','Absent','Half Day','Leave') DEFAULT 'Present',
+  `created_at` timestamp DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Table structure for table `jobs` (Daily Operations)
+CREATE TABLE `jobs` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `customer_id` int(11) NOT NULL,
+  `vehicle_id` int(11) NOT NULL,
+  `cleaner_id` int(11) NOT NULL,
+  `job_date` date NOT NULL,
+  `expected_departure_time` time DEFAULT NULL,
+  `status` enum('Pending','In Progress','Completed','Missed','Vehicle Cleaned','Vehicle Not Available','Customer Not Available','Service Skipped') DEFAULT 'Pending',
+  `proof_image` varchar(255) DEFAULT NULL,
+  `remarks` text,
+  `lat` varchar(50) DEFAULT NULL,
+  `lng` varchar(50) DEFAULT NULL,
+  `created_at` timestamp DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`),
+  FOREIGN KEY (`vehicle_id`) REFERENCES `vehicles` (`id`),
+  FOREIGN KEY (`cleaner_id`) REFERENCES `users` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Table structure for table `payments`
+CREATE TABLE `payments` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `customer_id` int(11) NOT NULL,
+  `amount` decimal(10,2) NOT NULL,
+  `payment_method` enum('Cash','Online','QR') NOT NULL,
+  `gateway` varchar(50) DEFAULT NULL,
+  `gateway_txn_id` varchar(100) DEFAULT NULL,
+  `internal_txn_id` varchar(100) NOT NULL,
+  `status` enum('Pending','Processing','Success','Failed','Refunded') DEFAULT 'Pending',
+  `gateway_response` text,
+  `date` datetime NOT NULL,
+  `collected_by` int(11) DEFAULT NULL, -- Staff/Supervisor ID for cash collections
+  `created_at` timestamp DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `internal_txn_id` (`internal_txn_id`),
+  FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`),
+  FOREIGN KEY (`collected_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Table structure for table `complaints`
+CREATE TABLE `complaints` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `complaint_number` varchar(50) NOT NULL,
+  `customer_id` int(11) NOT NULL,
+  `description` text NOT NULL,
+  `priority` enum('Low','Medium','High') DEFAULT 'Medium',
+  `assigned_to` int(11) DEFAULT NULL,
+  `status` enum('Open','In Progress','Resolved','Closed') DEFAULT 'Open',
+  `created_at` timestamp DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `complaint_number` (`complaint_number`),
+  FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`),
+  FOREIGN KEY (`assigned_to`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Table structure for table `audit_logs`
+CREATE TABLE `audit_logs` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) DEFAULT NULL, -- Nullable for system actions
+  `action_type` varchar(50) NOT NULL,
+  `entity` varchar(50) NOT NULL,
+  `entity_id` int(11) DEFAULT NULL,
+  `previous_value` json DEFAULT NULL,
+  `new_value` json DEFAULT NULL,
+  `ip_address` varchar(45) DEFAULT NULL,
+  `created_at` timestamp DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Table structure for table `settings`
+CREATE TABLE `settings` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `setting_key` varchar(100) NOT NULL,
+  `setting_value` text,
+  `category` varchar(50) DEFAULT 'General',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `setting_key` (`setting_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Insert default roles
 INSERT INTO `roles` (`name`, `description`, `permissions`) VALUES
 ('Admin', 'Full access to everything', '["*"]'),
 ('Manager', 'Full operational access', '["manage_operations", "manage_staff", "manage_customers"]'),
 ('Supervisor', 'Assigned areas only', '["view_attendance", "manage_area_operations"]'),
 ('Cleaner', 'Limited staff access', '["view_daily_jobs", "mark_attendance", "update_job_status"]');
+
+-- Insert default settings
+INSERT INTO `settings` (`setting_key`, `setting_value`, `category`) VALUES
+('company_name', 'CRM Pro', 'General'),
+('currency', 'INR', 'General'),
+('timezone', 'Asia/Kolkata', 'General'),
+('enable_cleaner_payments', '0', 'Operations');
 
 COMMIT;

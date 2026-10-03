@@ -59,13 +59,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($missing_extensions)) {
             }
         }
 
-        // Generate config.php
+        // Generate config.php securely escaping user inputs to prevent injection
+        $db_host_esc = var_export($db_host, true);
+        $db_name_esc = var_export($db_name, true);
+        $db_user_esc = var_export($db_user, true);
+        $db_pass_esc = var_export($db_pass, true);
+
         $config_content = "<?php\n\n";
         $config_content .= "// Auto-generated configuration file\n";
-        $config_content .= "define('DB_HOST', '$db_host');\n";
-        $config_content .= "define('DB_NAME', '$db_name');\n";
-        $config_content .= "define('DB_USER', '$db_user');\n";
-        $config_content .= "define('DB_PASS', '$db_pass');\n";
+        $config_content .= "define('DB_HOST', $db_host_esc);\n";
+        $config_content .= "define('DB_NAME', $db_name_esc);\n";
+        $config_content .= "define('DB_USER', $db_user_esc);\n";
+        $config_content .= "define('DB_PASS', $db_pass_esc);\n";
         $config_content .= "define('ENV', 'production');\n";
 
         file_put_contents(__DIR__ . '/config.php', $config_content);

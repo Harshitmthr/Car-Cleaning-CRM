@@ -22,16 +22,27 @@ class Request
     public function getBody()
     {
         $body = [];
+
+        // Handle JSON payloads
+        $contentType = isset($_SERVER["CONTENT_TYPE"]) ? trim($_SERVER["CONTENT_TYPE"]) : '';
+        if ($contentType === "application/json") {
+            $content = trim(file_get_contents("php://input"));
+            $decoded = json_decode($content, true);
+            if (is_array($decoded)) {
+                return $decoded; // Return raw json body, sanitization should happen at validation/model layer
+            }
+        }
+
         if ($this->isGet()) {
             foreach ($_GET as $key => $value) {
-                // simple sanitize
-                $body[$key] = filter_input(INPUT_GET, $key, FILTER_SANITIZE_SPECIAL_CHARS);
+                // Return raw value. The application must sanitize inputs depending on the context
+                // when displaying or use PDO prepared statements when querying.
+                $body[$key] = $value;
             }
         }
         if ($this->isPost()) {
             foreach ($_POST as $key => $value) {
-                // simple sanitize
-                $body[$key] = filter_input(INPUT_POST, $key, FILTER_SANITIZE_SPECIAL_CHARS);
+                $body[$key] = $value;
             }
         }
         return $body;
