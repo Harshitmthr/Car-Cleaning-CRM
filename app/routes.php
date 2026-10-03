@@ -95,3 +95,32 @@ Application::$app->router->post('/expenses', [ExpenseController::class, 'create'
 Application::$app->router->get('/expenses/view', [ExpenseController::class, 'view']);
 Application::$app->router->post('/expenses/update', [ExpenseController::class, 'update']);
 Application::$app->router->post('/expenses/delete', [ExpenseController::class, 'delete']);
+
+use app\Controllers\VehicleController;
+use app\Controllers\PaymentController;
+use app\Controllers\CampaignController;
+
+// Vehicles CRUD
+Application::$app->router->get('/vehicles', [VehicleController::class, 'index']);
+Application::$app->router->post('/vehicles', [VehicleController::class, 'create']);
+Application::$app->router->get('/vehicles/view', [VehicleController::class, 'view']);
+Application::$app->router->post('/vehicles/update', [VehicleController::class, 'update']);
+Application::$app->router->post('/vehicles/delete', [VehicleController::class, 'delete']);
+
+// Payments CRUD
+Application::$app->router->get('/payments', [PaymentController::class, 'index']);
+Application::$app->router->post('/payments', [PaymentController::class, 'create']);
+Application::$app->router->get('/payments/view', [PaymentController::class, 'view']);
+Application::$app->router->post('/payments/update', [PaymentController::class, 'update']);
+Application::$app->router->post('/payments/delete', [PaymentController::class, 'delete']);
+
+// Campaigns CRUD & Actions
+Application::$app->router->get('/campaigns', [CampaignController::class, 'index']);
+Application::$app->router->post('/campaigns', [CampaignController::class, 'create']);
+Application::$app->router->get('/campaigns/view', [CampaignController::class, 'view']);
+Application::$app->router->post('/campaigns/update', [CampaignController::class, 'update']);
+Application::$app->router->post('/campaigns/delete', [CampaignController::class, 'delete']);
+Application::$app->router->post('/campaigns/send', [CampaignController::class, 'send']);
+
+// Web Push Broadcast Trigger
+Application::$app->router->post('/notifications/broadcast', [NotificationController::class, 'broadcast']);

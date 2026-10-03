@@ -20,9 +20,11 @@ class CustomerController extends Controller
             return $customer;
         }, $customers);
 
-        // In a real app this would render a view passing $customers.
-        // For the scope of this implementation, we will output JSON for API endpoints or basic view.
-        return $this->json(['status' => 'success', 'data' => $safeCustomers]);
+        if ($request->isPost() || isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+             return $this->json(['status' => 'success', 'data' => $safeCustomers]);
+        }
+
+        return $this->render('customers/index', ['records' => $safeCustomers]);
     }
 
     public function create(Request $request)
@@ -51,12 +53,58 @@ class CustomerController extends Controller
             $customer->join_date = date('Y-m-d');
 
             if ($customer->save()) {
+                \app\Core\Application::$app->logAudit('Created', 'Customer', null, null, $data);
+
+                if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                     \app\Core\Application::$app->session->setFlash('success', 'Customer created successfully.');
+                     $this->redirect('/customers');
+                }
                 return $this->json(['status' => 'success', 'message' => 'Customer created successfully']);
             }
 
+            if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                 \app\Core\Application::$app->session->setFlash('error', 'Failed to save customer.');
+                 $this->redirect('/customers');
+            }
             return $this->json(['status' => 'error', 'message' => 'Failed to save customer'], 500);
         }
 
-        return $this->json(['status' => 'error', 'message' => 'Method not allowed'], 405);
+        return $this->render('customers/index');
+    }
+
+    public function delete(Request $request)
+    {
+        $this->requireAuth(['Admin', 'Manager']);
+
+        if ($request->isPost()) {
+            $data = $request->getBody();
+            $id = $data['id'] ?? null;
+            if (!$id) {
+                if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                    \app\Core\Application::$app->session->setFlash('error', 'ID is required.');
+                    $this->redirect('/customers');
+                }
+                return $this->json(['status' => 'error', 'message' => 'ID is required'], 400);
+            }
+
+            $customer = Customer::findOne(['id' => $id]);
+            if ($customer) {
+                $sql = "DELETE FROM customers WHERE id = :id";
+                $stmt = Customer::prepare($sql);
+                if ($stmt->execute([':id' => $id])) {
+                    \app\Core\Application::$app->logAudit('Deleted', 'Customer', $id, $customer, null);
+                    if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                        \app\Core\Application::$app->session->setFlash('success', 'Customer deleted successfully.');
+                        $this->redirect('/customers');
+                    }
+                    return $this->json(['status' => 'success', 'message' => 'Customer deleted']);
+                }
+            }
+            if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                 \app\Core\Application::$app->session->setFlash('error', 'Failed to delete customer.');
+                 $this->redirect('/customers');
+            }
+            return $this->json(['status' => 'error', 'message' => 'Failed to delete'], 500);
+        }
     }
 }

@@ -9,6 +9,22 @@ use app\Core\Application;
 
 class AttendanceController extends Controller
 {
+    public function index(Request $request)
+    {
+        $this->requireAuth(['Admin', 'Manager', 'Supervisor']);
+
+        // Fetch all attendance records ordered by date descending
+        $sql = "SELECT a.*, u.name, u.mobile
+                FROM attendance a
+                JOIN users u ON a.user_id = u.id
+                ORDER BY a.date DESC, a.check_in DESC";
+        $stmt = Attendance::prepare($sql);
+        $stmt->execute();
+        $records = $stmt->fetchAll();
+
+        return $this->render('attendance/index', ['records' => $records]);
+    }
+
     public function checkIn(Request $request)
     {
         $userId = Application::$app->session->get('user_id');
