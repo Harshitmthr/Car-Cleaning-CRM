@@ -66,7 +66,7 @@ class ComplaintController extends CrudController
         return true;
     }
 
-    protected function beforeUpdate($record, &$data): bool
+    protected function beforeUpdate($record, &$data, $previousRecord = null): bool
     {
         // Customers cannot edit other customers' complaints, nor update priority/status/assignment
         if (\app\Core\Application::$app->session->get('user_role') === 'Customer') {
@@ -74,10 +74,14 @@ class ComplaintController extends CrudController
                 \app\Core\Application::$app->session->setFlash('error', 'Unauthorized.');
                 $this->redirect('/complaints');
             }
-            // Strip out sensitive updates if they are attempted by customer
-            unset($record->priority);
-            unset($record->status);
-            unset($record->assigned_to);
+
+            // Restore administrative fields from previous record rather than unsetting them
+            // so they don't get written as NULL to the DB.
+            if ($previousRecord) {
+                $record->priority = $previousRecord->priority;
+                $record->status = $previousRecord->status;
+                $record->assigned_to = $previousRecord->assigned_to;
+            }
         }
         return true;
     }

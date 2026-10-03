@@ -44,12 +44,19 @@ class StaffController extends CrudController
         return true;
     }
 
-    protected function beforeUpdate($record, &$data): bool
+    protected function beforeUpdate($record, &$data, $previousRecord = null): bool
     {
         $currentUserRole = \app\Core\Application::$app->session->get('user_role');
+
+        // Prevent Managers from altering Admin accounts (either demoting them or hijacking them)
+        if ($currentUserRole === 'Manager' && $previousRecord && $previousRecord->role_id == 1) {
+             \app\Core\Application::$app->session->setFlash('error', 'Managers cannot modify existing Admin accounts.');
+             $this->redirect('/staff');
+        }
+
+        // Prevent Managers from escalating a non-admin account to an Admin account
         if ($currentUserRole === 'Manager' && isset($record->role_id) && $record->role_id == 1) {
-             // Block update attempt entirely to protect existing admin accounts
-             \app\Core\Application::$app->session->setFlash('error', 'Managers cannot modify Admin accounts or escalate privileges.');
+             \app\Core\Application::$app->session->setFlash('error', 'Managers cannot grant Admin privileges.');
              $this->redirect('/staff');
         }
 

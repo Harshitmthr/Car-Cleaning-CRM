@@ -1,4 +1,4 @@
-[Sat Oct  3 17:37:38 2026] PHP 8.3.6 Development Server (http://localhost:8000) started
-[Sat Oct  3 17:38:34 2026] [::1]:42466 Accepted
-[Sat Oct  3 17:38:34 2026] [::1]:42466 [200]: HEAD /backups/test.txt
-[Sat Oct  3 17:38:34 2026] [::1]:42466 Closing
+[Sat Oct  3 18:29:27 2026] PHP 8.3.6 Development Server (http://localhost:8000) started
+[Sat Oct  3 18:30:06 2026] [::1]:38454 Accepted
+[Sat Oct  3 18:30:06 2026] [::1]:38454 [404]: HEAD /index.php?url=/notifications/broadcast
+[Sat Oct  3 18:30:06 2026] [::1]:38454 Closing

@@ -172,7 +172,7 @@ abstract class CrudController extends Controller
             // Load new data over existing record
             $record->loadData($safeData);
 
-            if ($this->beforeUpdate($record, $safeData)) {
+            if ($this->beforeUpdate($record, $safeData, $previousRecord)) {
                 if ($record->update()) {
                     Application::$app->logAudit('Updated', (new \ReflectionClass($modelClass))->getShortName(), $id, $previousRecord, $data);
 
@@ -266,7 +266,7 @@ abstract class CrudController extends Controller
     /**
      * Hook to override in child classes for custom logic before updating a record.
      */
-    protected function beforeUpdate($record, &$data): bool
+    protected function beforeUpdate($record, &$data, $previousRecord = null): bool
     {
         return true;
     }

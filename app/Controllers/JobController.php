@@ -55,27 +55,71 @@ class JobController extends Controller
              }
 
              $job->status = $status;
+             $job->lat = $data['lat'] ?? $job->lat;
+             $job->lng = $data['lng'] ?? $job->lng;
 
-             // If proof image is provided (via base64 or file upload, simplified here)
-             if (isset($data['proof_image'])) {
-                  $job->proof_image = $data['proof_image'];
+             // Handle actual image upload and conversion
+             if (isset($_FILES['proof_image']) && $_FILES['proof_image']['error'] === UPLOAD_ERR_OK) {
+                 $job->proof_image = $this->handleImageUpload($_FILES['proof_image'], $job->lat, $job->lng);
              }
+
              if (isset($data['remarks'])) {
                   $job->remarks = $data['remarks'];
              }
 
-             // Since we don't have an update method in the base Model yet, we use direct query for update
-             $sql = "UPDATE jobs SET status = :status, proof_image = :proof, remarks = :remarks WHERE id = :id";
-             $stmt = Job::prepare($sql);
-             $stmt->bindValue(':status', $status);
-             $stmt->bindValue(':proof', $job->proof_image);
-             $stmt->bindValue(':remarks', $job->remarks);
-             $stmt->bindValue(':id', $jobId);
-
-             if ($stmt->execute()) {
+             // Now using the base Model update method
+             if ($job->update()) {
+                 if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                     Application::$app->session->setFlash('success', 'Job marked as ' . $status);
+                     $this->redirect('/cleaner/dashboard');
+                 }
                  return $this->json(['status' => 'success', 'message' => 'Job updated']);
+             }
+
+             if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                 Application::$app->session->setFlash('error', 'Update failed');
+                 $this->redirect('/cleaner/dashboard');
              }
              return $this->json(['status' => 'error', 'message' => 'Update failed'], 500);
         }
+    }
+
+    private function handleImageUpload($file, $lat, $lng)
+    {
+        $uploadDir = ROOT_DIR . '/uploads/proofs/';
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+        $fileName = uniqid() . '.webp';
+        $destination = $uploadDir . $fileName;
+
+        $info = getimagesize($file['tmp_name']);
+        if ($info === false) return null;
+
+        if ($info[2] == IMAGETYPE_JPEG) {
+            $image = imagecreatefromjpeg($file['tmp_name']);
+        } elseif ($info[2] == IMAGETYPE_PNG) {
+            $image = imagecreatefrompng($file['tmp_name']);
+        } elseif ($info[2] == IMAGETYPE_WEBP) {
+            // Already WebP, just copy
+            move_uploaded_file($file['tmp_name'], $destination);
+            return 'uploads/proofs/' . $fileName;
+        } else {
+            return null;
+        }
+
+        // Add Timestamp and GPS overlay
+        $color = imagecolorallocate($image, 255, 255, 255);
+        $timestamp = date('Y-m-d H:i:s');
+        $geoText = "GPS: " . ($lat ?? 'Unknown') . ", " . ($lng ?? 'Unknown');
+
+        imagestring($image, 5, 10, 10, $timestamp, $color);
+        imagestring($image, 5, 10, 30, $geoText, $color);
+
+        $success = imagewebp($image, $destination, 80);
+        imagedestroy($image);
+
+        return $success ? 'uploads/proofs/' . $fileName : null;
     }
 }

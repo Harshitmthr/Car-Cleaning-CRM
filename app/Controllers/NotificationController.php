@@ -77,22 +77,47 @@ class NotificationController extends Controller
             $subscriptions = PushSubscription::findAll();
             $successCount = 0;
 
-            foreach ($subscriptions as $sub) {
-                // To actually send Web Push notifications in PHP without Composer libraries,
-                // you have to generate a JWT and perform HTTP requests to the browser vendors' push endpoints (FCM/Mozilla/Apple)
-                // using ECDSA P-256 signatures. That involves massive boilerplate.
-                // For the scope of this project constraints (no composer, standalone upload),
-                // we simulate the cURL request generation here.
+            $payload = json_encode([
+                'title' => $title,
+                'body' => $body,
+                'icon' => '/icon-192.png'
+            ]);
 
-                // $payload = json_encode(['title' => $title, 'body' => $body]);
-                // $headers = [
-                //     'Authorization: WebPush ' . $jwt,
-                //     'Crypto-Key: p256ecdsa=' . $vapidPublicKey,
-                //     'TTL: 3600'
-                // ];
-                // $ch = curl_init($sub->endpoint); ...
+            // Include the bundled web-push library autoloader
+            $autoloadPath = ROOT_DIR . '/lib/web-push/vendor/autoload.php';
+            if (file_exists($autoloadPath)) {
+                require_once $autoloadPath;
 
-                $successCount++;
+                $auth = [
+                    'VAPID' => [
+                        'subject' => $vapidSubject,
+                        'publicKey' => $vapidPublicKey,
+                        'privateKey' => $vapidPrivateKey,
+                    ],
+                ];
+
+                $webPush = new \Minishlink\WebPush\WebPush($auth);
+
+                foreach ($subscriptions as $sub) {
+                    $subscription = \Minishlink\WebPush\Subscription::create([
+                        'endpoint' => $sub->endpoint,
+                        'publicKey' => $sub->p256dh,
+                        'authToken' => $sub->auth,
+                    ]);
+
+                    $webPush->queueNotification($subscription, $payload);
+                }
+
+                // Send and track results
+                foreach ($webPush->flush() as $report) {
+                    if ($report->isSuccess()) {
+                        $successCount++;
+                    } else {
+                        error_log("Push Failed for endpoint {$report->getRequest()->getUri()}: {$report->getReason()}");
+                    }
+                }
+            } else {
+                 return $this->json(['error' => 'Web Push library missing from /lib.'], 500);
             }
 
             Application::$app->logAudit('Push Broadcast Sent', 'Notification', null, null, ['audience' => $targetAudience, 'sent' => $successCount]);
