@@ -1,0 +1,123 @@
+<?php
+
+namespace app\Core;
+
+use app\Core\Controller;
+use app\Core\Request;
+use app\Core\Application;
+
+abstract class CrudController extends Controller
+{
+    /**
+     * @return string The fully qualified class name of the Model this controller manages.
+     */
+    abstract protected function getModelClass(): string;
+
+    /**
+     * @return string The base view path for rendering templates (e.g., 'customers/').
+     */
+    abstract protected function getViewPath(): string;
+
+    /**
+     * @return array Array of allowed roles, empty for any authenticated user.
+     */
+    protected function getAllowedRoles(): array
+    {
+        return ['Admin', 'Manager']; // Default restrictive
+    }
+
+    public function index(Request $request)
+    {
+        $this->requireAuth($this->getAllowedRoles());
+
+        $modelClass = $this->getModelClass();
+        $records = $modelClass::findAll();
+
+        // Output JSON for API calls
+        if ($request->isPost() || isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+             return $this->json(['status' => 'success', 'data' => $records]);
+        }
+
+        return $this->render($this->getViewPath() . 'index', ['records' => $records]);
+    }
+
+    public function view(Request $request)
+    {
+        $this->requireAuth($this->getAllowedRoles());
+
+        $id = $_GET['id'] ?? null;
+        if (!$id) {
+            return $this->json(['status' => 'error', 'message' => 'ID is required'], 400);
+        }
+
+        $modelClass = $this->getModelClass();
+        $record = $modelClass::findOne(['id' => $id]);
+
+        if (!$record) {
+             return $this->json(['status' => 'error', 'message' => 'Record not found'], 404);
+        }
+
+        return $this->json(['status' => 'success', 'data' => $record]);
+    }
+
+    public function create(Request $request)
+    {
+        $this->requireAuth($this->getAllowedRoles());
+
+        if ($request->isPost()) {
+            $data = $request->getBody();
+            $modelClass = $this->getModelClass();
+            $record = new $modelClass();
+
+            $record->loadData($data);
+
+            // Allow child classes to add custom before-save logic
+            if ($this->beforeCreate($record, $data)) {
+                if ($record->save()) {
+                    // Assuming ID is returned or we just log success. Base model save needs improvement to return ID if needed.
+                    Application::$app->logAudit('Created', (new \ReflectionClass($modelClass))->getShortName(), null, null, $data);
+                    return $this->json(['status' => 'success', 'message' => 'Record created successfully']);
+                }
+            }
+            return $this->json(['status' => 'error', 'message' => 'Failed to create record'], 500);
+        }
+    }
+
+    public function delete(Request $request)
+    {
+        $this->requireAuth($this->getAllowedRoles());
+
+        if ($request->isPost()) {
+            $data = $request->getBody();
+            $id = $data['id'] ?? null;
+            if (!$id) {
+                return $this->json(['status' => 'error', 'message' => 'ID is required'], 400);
+            }
+
+            $modelClass = $this->getModelClass();
+            $record = $modelClass::findOne(['id' => $id]);
+
+            if (!$record) {
+                return $this->json(['status' => 'error', 'message' => 'Record not found'], 404);
+            }
+
+            $tableName = $modelClass::tableName();
+            $sql = "DELETE FROM $tableName WHERE id = :id";
+            $stmt = $modelClass::prepare($sql);
+            if ($stmt->execute([':id' => $id])) {
+                Application::$app->logAudit('Deleted', (new \ReflectionClass($modelClass))->getShortName(), $id, $record, null);
+                return $this->json(['status' => 'success', 'message' => 'Record deleted successfully']);
+            }
+
+            return $this->json(['status' => 'error', 'message' => 'Failed to delete record'], 500);
+        }
+    }
+
+    /**
+     * Hook to override in child classes for custom logic before saving a new record.
+     */
+    protected function beforeCreate($record, $data): bool
+    {
+        return true;
+    }
+}

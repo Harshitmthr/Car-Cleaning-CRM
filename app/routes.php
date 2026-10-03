@@ -20,3 +20,14 @@ Application::$app->router->get('/api/jobs/daily', [JobController::class, 'dailyA
 Application::$app->router->post('/api/jobs/status', [JobController::class, 'updateStatus']);
 
 Application::$app->router->post('/api/attendance/check-in', [AttendanceController::class, 'checkIn']);
+
+use app\Controllers\WebhookController;
+use app\Controllers\SystemUpdateController;
+
+// Webhooks
+Application::$app->router->post('/webhook/razorpay', [WebhookController::class, 'razorpay']);
+Application::$app->router->post('/webhook/cashfree', [WebhookController::class, 'cashfree']);
+
+// System Updates
+Application::$app->router->get('/api/system/updates', [SystemUpdateController::class, 'index']);
+Application::$app->router->post('/api/system/updates/upload', [SystemUpdateController::class, 'upload']);

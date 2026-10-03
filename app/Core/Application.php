@@ -50,6 +50,24 @@ class Application
         }
     }
 
+    public function logAudit($actionType, $entity, $entityId, $prevValue = null, $newValue = null)
+    {
+        $log = new \app\Models\AuditLog();
+        $log->user_id = $this->session->get('user_id') ?: null;
+        $log->action_type = $actionType;
+        $log->entity = $entity;
+        $log->entity_id = $entityId;
+        $log->previous_value = $prevValue ? json_encode($prevValue) : null;
+        $log->new_value = $newValue ? json_encode($newValue) : null;
+        $log->ip_address = $_SERVER['REMOTE_ADDR'] ?? null;
+
+        try {
+            $log->save();
+        } catch (\Exception $e) {
+            error_log("Audit Log Failed: " . $e->getMessage());
+        }
+    }
+
     public function view($view, $params = [])
     {
         // Add layout handling

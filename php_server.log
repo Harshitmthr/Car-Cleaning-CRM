@@ -1,4 +1,7 @@
-[Sat Oct  3 10:49:19 2026] PHP 8.3.6 Development Server (http://localhost:8000) started
-[Sat Oct  3 10:51:21 2026] [::1]:39342 Accepted
-[Sat Oct  3 10:51:21 2026] [::1]:39342 [200]: GET /api/customers
-[Sat Oct  3 10:51:21 2026] [::1]:39342 Closing
+[Sat Oct  3 11:28:36 2026] PHP 8.3.6 Development Server (http://localhost:8000) started
+[Sat Oct  3 11:29:01 2026] [::1]:36052 Accepted
+[Sat Oct  3 11:29:01 2026] [::1]:36052 [302]: GET /index.php?url=/api/customers
+[Sat Oct  3 11:29:01 2026] [::1]:36052 Closing
+[Sat Oct  3 11:29:35 2026] [::1]:41094 Accepted
+[Sat Oct  3 11:29:35 2026] [::1]:41094 [401]: GET /index.php?url=/api/customers
+[Sat Oct  3 11:29:35 2026] [::1]:41094 Closing

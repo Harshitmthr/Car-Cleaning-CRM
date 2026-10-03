@@ -30,6 +30,8 @@ class JobController extends Controller
 
     public function updateStatus(Request $request)
     {
+        $this->requireAuth(['Admin', 'Manager', 'Supervisor', 'Cleaner']);
+
         if ($request->isPost()) {
              $data = $request->getBody();
              $jobId = $data['job_id'] ?? null;
@@ -42,6 +44,14 @@ class JobController extends Controller
              $job = Job::findOne(['id' => $jobId]);
              if (!$job) {
                  return $this->json(['status' => 'error', 'message' => 'Job not found'], 404);
+             }
+
+             // Authorization check: Cleaners can only update their own jobs
+             $userId = Application::$app->session->get('user_id');
+             $userRole = Application::$app->session->get('user_role');
+
+             if ($userRole === 'Cleaner' && $job->cleaner_id != $userId) {
+                 return $this->json(['status' => 'error', 'message' => 'Unauthorized to update this job'], 403);
              }
 
              $job->status = $status;

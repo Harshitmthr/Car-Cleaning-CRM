@@ -10,14 +10,25 @@ class CustomerController extends Controller
 {
     public function index()
     {
+        $this->requireAuth(['Admin', 'Manager', 'Supervisor']);
+
         $customers = Customer::findAll();
+
+        // Strip sensitive data before sending via API
+        $safeCustomers = array_map(function($customer) {
+            unset($customer->password);
+            return $customer;
+        }, $customers);
+
         // In a real app this would render a view passing $customers.
         // For the scope of this implementation, we will output JSON for API endpoints or basic view.
-        return $this->json(['status' => 'success', 'data' => $customers]);
+        return $this->json(['status' => 'success', 'data' => $safeCustomers]);
     }
 
     public function create(Request $request)
     {
+        $this->requireAuth(['Admin', 'Manager']);
+
         if ($request->isPost()) {
             $data = $request->getBody();
 
