@@ -9,6 +9,8 @@ use app\Core\Application;
 
 class WebhookController extends Controller
 {
+    public $enableCsrfValidation = false; // Webhooks bypass CSRF
+
     private function getRazorpaySecret() {
         return \app\Models\Setting::get('razorpay_webhook_secret', '');
     }

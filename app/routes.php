@@ -31,3 +31,25 @@ Application::$app->router->post('/webhook/cashfree', [WebhookController::class, 
 // System Updates
 Application::$app->router->get('/api/system/updates', [SystemUpdateController::class, 'index']);
 Application::$app->router->post('/api/system/updates/upload', [SystemUpdateController::class, 'upload']);
+
+use app\Controllers\StaffController;
+use app\Controllers\PackageController;
+use app\Controllers\LocationController;
+
+// Staff CRUD API
+Application::$app->router->get('/api/staff', [StaffController::class, 'index']);
+Application::$app->router->post('/api/staff', [StaffController::class, 'create']);
+Application::$app->router->get('/api/staff/view', [StaffController::class, 'view']);
+Application::$app->router->post('/api/staff/delete', [StaffController::class, 'delete']);
+
+// Packages CRUD API
+Application::$app->router->get('/api/packages', [PackageController::class, 'index']);
+Application::$app->router->post('/api/packages', [PackageController::class, 'create']);
+Application::$app->router->get('/api/packages/view', [PackageController::class, 'view']);
+Application::$app->router->post('/api/packages/delete', [PackageController::class, 'delete']);
+
+// Locations CRUD API
+Application::$app->router->get('/api/locations', [LocationController::class, 'index']);
+Application::$app->router->post('/api/locations', [LocationController::class, 'create']);
+Application::$app->router->get('/api/locations/view', [LocationController::class, 'view']);
+Application::$app->router->post('/api/locations/delete', [LocationController::class, 'delete']);

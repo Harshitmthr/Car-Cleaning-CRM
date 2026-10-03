@@ -19,6 +19,20 @@ class Request
         return $this->getMethod() === 'post';
     }
 
+    public function getCsrfToken()
+    {
+        $headers = function_exists('getallheaders') ? getallheaders() : [];
+        if (isset($headers['X-CSRF-Token'])) {
+            return $headers['X-CSRF-Token'];
+        }
+        if (isset($_SERVER['HTTP_X_CSRF_TOKEN'])) {
+            return $_SERVER['HTTP_X_CSRF_TOKEN'];
+        }
+
+        $body = $this->getBody();
+        return $body['csrf_token'] ?? '';
+    }
+
     public function getBody()
     {
         $body = [];

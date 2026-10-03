@@ -34,12 +34,20 @@ class Router
             return Application::$app->view($callback);
         }
 
+        $request = new Request();
+
         if (is_array($callback)) {
             // Instantiate controller
-            $callback[0] = new $callback[0]();
+            $controller = new $callback[0]();
+            $callback[0] = $controller;
+
+            // Globally apply CSRF verification before executing action on POST requests
+            if (method_exists($controller, 'verifyCsrf')) {
+                 $controller->verifyCsrf($request);
+            }
         }
 
-        return call_user_func($callback, new Request());
+        return call_user_func($callback, $request);
     }
 
     public function getPath()

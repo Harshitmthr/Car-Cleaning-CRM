@@ -24,6 +24,15 @@ class Session
             $flashMessage['remove'] = true;
         }
         $_SESSION[self::FLASH_KEY] = $flashMessages;
+
+        if (empty($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+    }
+
+    public function getCsrfToken()
+    {
+        return $_SESSION['csrf_token'] ?? '';
     }
 
     public function setFlash($key, $message)

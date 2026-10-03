@@ -28,6 +28,7 @@
         <?php endif; ?>
 
         <form action="<?php echo BASE_URL; ?>/login" method="POST">
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">
             <div class="mb-3">
                 <label class="form-label text-muted small fw-bold">Mobile or Email</label>
                 <input type="text" name="identifier" class="form-control" required placeholder="admin@example.com">

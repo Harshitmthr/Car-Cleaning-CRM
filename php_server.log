@@ -1,7 +1,56 @@
-[Sat Oct  3 11:28:36 2026] PHP 8.3.6 Development Server (http://localhost:8000) started
-[Sat Oct  3 11:29:01 2026] [::1]:36052 Accepted
-[Sat Oct  3 11:29:01 2026] [::1]:36052 [302]: GET /index.php?url=/api/customers
-[Sat Oct  3 11:29:01 2026] [::1]:36052 Closing
-[Sat Oct  3 11:29:35 2026] [::1]:41094 Accepted
-[Sat Oct  3 11:29:35 2026] [::1]:41094 [401]: GET /index.php?url=/api/customers
-[Sat Oct  3 11:29:35 2026] [::1]:41094 Closing
+[Sat Oct  3 12:13:16 2026] PHP 8.3.6 Development Server (http://localhost:8000) started
+[Sat Oct  3 12:13:44 2026] [::1]:44078 Accepted
+[Sat Oct  3 12:13:44 2026] PHP Fatal error:  Uncaught Error: Call to protected method app\Core\Controller::verifyCsrf() from scope app\Core\Router in /app/app/Core/Router.php:46
+Stack trace:
+#0 /app/app/Core/Application.php(40): app\Core\Router->resolve()
+#1 /app/index.php(51): app\Core\Application->run()
+#2 {main}
+  thrown in /app/app/Core/Router.php on line 46
+[Sat Oct  3 12:13:44 2026] [::1]:44078 [200]: POST /index.php?url=/login - Uncaught Error: Call to protected method app\Core\Controller::verifyCsrf() from scope app\Core\Router in /app/app/Core/Router.php:46
+Stack trace:
+#0 /app/app/Core/Application.php(40): app\Core\Router->resolve()
+#1 /app/index.php(51): app\Core\Application->run()
+#2 {main}
+  thrown in /app/app/Core/Router.php on line 46
+[Sat Oct  3 12:13:44 2026] [::1]:44078 Closing
+[Sat Oct  3 12:14:20 2026] [::1]:49540 Accepted
+[Sat Oct  3 12:14:20 2026] [::1]:49540 [403]: POST /index.php?url=/login
+[Sat Oct  3 12:14:20 2026] [::1]:49540 Closing
+[Sat Oct  3 12:14:57 2026] [::1]:43726 Accepted
+[Sat Oct  3 12:14:57 2026] [::1]:43726 [403]: POST /index.php?url=/api/staff
+[Sat Oct  3 12:14:57 2026] [::1]:43726 Closing
+[Sat Oct  3 12:15:33 2026] [::1]:34756 Accepted
+[Sat Oct  3 12:15:33 2026] [::1]:34756 [404]: POST /webhook/razorpay
+[Sat Oct  3 12:15:33 2026] [::1]:34756 Closing
+[Sat Oct  3 12:16:00 2026] [::1]:33238 Accepted
+[Sat Oct  3 12:16:00 2026] PHP Fatal error:  Access level to app\Controllers\WebhookController::$enableCsrfValidation must be public (as in class app\Core\Controller) in /app/app/Controllers/WebhookController.php on line 10
+[Sat Oct  3 12:16:00 2026] [::1]:33238 [200]: POST /index.php?url=/webhook/razorpay - Access level to app\Controllers\WebhookController::$enableCsrfValidation must be public (as in class app\Core\Controller) in /app/app/Controllers/WebhookController.php on line 10
+[Sat Oct  3 12:16:00 2026] [::1]:33238 Closing
+[Sat Oct  3 12:16:40 2026] [::1]:37558 Accepted
+[Sat Oct  3 12:16:40 2026] PHP Fatal error:  Uncaught Error: Typed property app\Core\Application::$db must not be accessed before initialization in /app/app/Core/Model.php:46
+Stack trace:
+#0 /app/app/Core/Model.php(55): app\Core\Model::prepare()
+#1 /app/app/Models/Setting.php(29): app\Core\Model::findOne()
+#2 /app/app/Controllers/WebhookController.php(15): app\Models\Setting::get()
+#3 /app/app/Controllers/WebhookController.php(103): app\Controllers\WebhookController->getRazorpaySecret()
+#4 /app/app/Controllers/WebhookController.php(31): app\Controllers\WebhookController->verifyRazorpaySignature()
+#5 [internal function]: app\Controllers\WebhookController->razorpay()
+#6 /app/app/Core/Router.php(50): call_user_func()
+#7 /app/app/Core/Application.php(40): app\Core\Router->resolve()
+#8 /app/index.php(51): app\Core\Application->run()
+#9 {main}
+  thrown in /app/app/Core/Model.php on line 46
+[Sat Oct  3 12:16:40 2026] [::1]:37558 [200]: POST /index.php?url=/webhook/razorpay - Uncaught Error: Typed property app\Core\Application::$db must not be accessed before initialization in /app/app/Core/Model.php:46
+Stack trace:
+#0 /app/app/Core/Model.php(55): app\Core\Model::prepare()
+#1 /app/app/Models/Setting.php(29): app\Core\Model::findOne()
+#2 /app/app/Controllers/WebhookController.php(15): app\Models\Setting::get()
+#3 /app/app/Controllers/WebhookController.php(103): app\Controllers\WebhookController->getRazorpaySecret()
+#4 /app/app/Controllers/WebhookController.php(31): app\Controllers\WebhookController->verifyRazorpaySignature()
+#5 [internal function]: app\Controllers\WebhookController->razorpay()
+#6 /app/app/Core/Router.php(50): call_user_func()
+#7 /app/app/Core/Application.php(40): app\Core\Router->resolve()
+#8 /app/index.php(51): app\Core\Application->run()
+#9 {main}
+  thrown in /app/app/Core/Model.php on line 46
+[Sat Oct  3 12:16:40 2026] [::1]:37558 Closing
