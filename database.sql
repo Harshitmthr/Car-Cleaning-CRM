@@ -283,3 +283,9 @@ CREATE TABLE IF NOT EXISTS `customer_packages` (
   FOREIGN KEY (`package_id`) REFERENCES `packages` (`id`),
   FOREIGN KEY (`assigned_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Add Soft Delete Columns to Operational and Financial Tables
+ALTER TABLE `payments` ADD `deleted_at` timestamp NULL DEFAULT NULL;
+ALTER TABLE `jobs` ADD `deleted_at` timestamp NULL DEFAULT NULL;
+ALTER TABLE `expenses` ADD `deleted_at` timestamp NULL DEFAULT NULL;
+ALTER TABLE `complaints` ADD `deleted_at` timestamp NULL DEFAULT NULL;

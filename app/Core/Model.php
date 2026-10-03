@@ -72,11 +72,19 @@ abstract class Model
     {
         $tableName = static::tableName();
         $attributes = array_keys($where);
-        $sql = implode(" AND ", array_map(fn($attr) => "$attr = :$attr", $attributes));
 
+        // Handle IS NULL dynamically for soft deletes
+        $conditions = array_map(function($attr) use ($where) {
+            return $where[$attr] === null ? "$attr IS NULL" : "$attr = :$attr";
+        }, $attributes);
+
+        $sql = implode(" AND ", $conditions);
         $statement = self::prepare("SELECT * FROM $tableName WHERE $sql");
+
         foreach ($where as $key => $item) {
-            $statement->bindValue(":$key", $item);
+            if ($item !== null) {
+                $statement->bindValue(":$key", $item);
+            }
         }
 
         $statement->execute();
@@ -94,11 +102,19 @@ abstract class Model
         }
 
         $attributes = array_keys($where);
-        $sql = implode(" AND ", array_map(fn($attr) => "$attr = :$attr", $attributes));
 
+        // Handle IS NULL dynamically for soft deletes
+        $conditions = array_map(function($attr) use ($where) {
+            return $where[$attr] === null ? "$attr IS NULL" : "$attr = :$attr";
+        }, $attributes);
+
+        $sql = implode(" AND ", $conditions);
         $statement = self::prepare("SELECT * FROM $tableName WHERE $sql");
+
         foreach ($where as $key => $item) {
-            $statement->bindValue(":$key", $item);
+            if ($item !== null) {
+                $statement->bindValue(":$key", $item);
+            }
         }
 
         $statement->execute();

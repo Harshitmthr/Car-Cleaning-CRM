@@ -81,27 +81,45 @@ class SystemUpdateController extends Controller
                 return $this->json(['error' => 'Invalid update package format. Missing version.json'], 400);
             }
 
-            // Backup files & DB here in a production robust script (simplified for this scope)
+            // Create a pre-update backup of ROOT_DIR to enable safe rollback
+            $backupFile = ROOT_DIR . '/backups/backup_pre_update_' . time() . '.zip';
+            if (!is_dir(ROOT_DIR . '/backups')) {
+                 mkdir(ROOT_DIR . '/backups', 0755, true);
+            }
+            $this->createBackup(ROOT_DIR, $backupFile);
 
-            // 1. Run migrations if they exist
-            if (file_exists($extractPath . '/update/update.sql')) {
-                try {
+            try {
+                // 1. Run migrations if they exist
+                if (file_exists($extractPath . '/update/update.sql')) {
                     $sql = file_get_contents($extractPath . '/update/update.sql');
+                    // In a true atomic system, PDO transactions should wrap this,
+                    // but some DDL statements implicitly commit.
                     Application::$app->db->pdo->exec($sql);
-                } catch (\Exception $e) {
-                    $this->cleanup($extractPath);
-                    return $this->json(['error' => 'Database migration failed: ' . $e->getMessage()], 500);
                 }
-            }
 
-            // 2. Move files from /update/files to ROOT_DIR
-            if (is_dir($extractPath . '/update/files')) {
-                 $this->copyRecursive($extractPath . '/update/files', ROOT_DIR);
-            }
+                // 2. Move files from /update/files to ROOT_DIR
+                if (is_dir($extractPath . '/update/files')) {
+                     $this->copyRecursive($extractPath . '/update/files', ROOT_DIR);
+                }
 
-            // 3. Optional hook
-            if (file_exists($extractPath . '/update/update.php')) {
-                 include_once $extractPath . '/update/update.php';
+                // 3. Optional hook
+                if (file_exists($extractPath . '/update/update.php')) {
+                     include_once $extractPath . '/update/update.php';
+                }
+
+            } catch (\Exception $e) {
+                // Rollback procedure
+                Application::$app->logAudit('System Update Failed, Rolling Back', 'System', null, null, ['error' => $e->getMessage()]);
+
+                // Extract backup over the ROOT_DIR
+                $rollbackZip = new \ZipArchive;
+                if ($rollbackZip->open($backupFile) === TRUE) {
+                    $rollbackZip->extractTo(ROOT_DIR);
+                    $rollbackZip->close();
+                }
+
+                $this->cleanup($extractPath);
+                return $this->json(['error' => 'Update failed and system rolled back. Reason: ' . $e->getMessage()], 500);
             }
 
             $this->cleanup($extractPath);
@@ -115,6 +133,38 @@ class SystemUpdateController extends Controller
         } else {
             return $this->json(['error' => 'Failed to open the ZIP package.'], 500);
         }
+    }
+
+    private function createBackup($source, $destination) {
+        $zip = new \ZipArchive();
+        if (!$zip->open($destination, \ZipArchive::CREATE | \ZipArchive::OVERWRITE)) {
+            return false;
+        }
+
+        $source = realpath($source);
+        if (is_dir($source)) {
+            $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($source), \RecursiveIteratorIterator::SELF_FIRST);
+            foreach ($files as $file) {
+                $file = realpath($file);
+                // Exclude backups, cache, and updates folders from recursive backup to prevent loop/bloat
+                if (strpos($file, realpath(ROOT_DIR . '/backups')) === 0 ||
+                    strpos($file, realpath(ROOT_DIR . '/updates')) === 0 ||
+                    strpos($file, realpath(ROOT_DIR . '/cache')) === 0 ||
+                    $file === $source) {
+                    continue;
+                }
+
+                if (is_dir($file)) {
+                    $zip->addEmptyDir(str_replace($source . '/', '', $file . '/'));
+                } else if (is_file($file)) {
+                    $zip->addFromString(str_replace($source . '/', '', $file), file_get_contents($file));
+                }
+            }
+        } else if (is_file($source)) {
+            $zip->addFromString(basename($source), file_get_contents($source));
+        }
+
+        return $zip->close();
     }
 
     private function copyRecursive($src, $dst) {

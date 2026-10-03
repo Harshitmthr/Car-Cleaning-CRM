@@ -3,6 +3,7 @@
 namespace app\Controllers;
 
 use app\Core\CrudController;
+use app\Core\Request;
 use app\Models\Payment;
 
 class PaymentController extends CrudController
@@ -35,6 +36,14 @@ class PaymentController extends CrudController
         $payment = Payment::findOne(['id' => $id]);
         if (!$payment) {
             die("Payment not found");
+        }
+
+        // Prevent IDOR: If user is a customer, ensure this payment belongs to them
+        $userRole = \app\Core\Application::$app->session->get('user_role');
+        $userId = \app\Core\Application::$app->session->get('user_id');
+
+        if ($userRole === 'Customer' && $payment->customer_id != $userId) {
+            die("Unauthorized access to receipt");
         }
 
         // Fix Receipt 500 error by wrapping FPDF in a try-catch and verifying it exists

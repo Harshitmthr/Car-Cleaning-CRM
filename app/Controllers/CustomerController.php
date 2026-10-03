@@ -8,7 +8,7 @@ use app\Models\Customer;
 
 class CustomerController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $this->requireAuth(['Admin', 'Manager', 'Supervisor']);
 

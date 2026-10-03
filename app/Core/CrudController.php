@@ -26,12 +26,30 @@ abstract class CrudController extends Controller
         return ['Admin', 'Manager']; // Default restrictive
     }
 
+    /**
+     * Determines if the current user has permission to mutate (create/update/delete) records.
+     * Supervisors typically have read-only access globally, but may manage specific items
+     * based on overrides in child classes.
+     */
+    protected function canMutate(): bool
+    {
+        $role = Application::$app->session->get('user_role');
+        return in_array($role, ['Admin', 'Manager']);
+    }
+
     public function index(Request $request)
     {
         $this->requireAuth($this->getAllowedRoles());
 
         $modelClass = $this->getModelClass();
-        $records = $modelClass::findAll();
+
+        // Exclude soft deleted records if the model supports it
+        $dummy = new $modelClass();
+        if (property_exists($dummy, 'deleted_at')) {
+            $records = $modelClass::findAll(['deleted_at' => null]);
+        } else {
+            $records = $modelClass::findAll();
+        }
 
         // Output JSON for API calls
         if ($request->isPost() || isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
@@ -63,6 +81,11 @@ abstract class CrudController extends Controller
     public function create(Request $request)
     {
         $this->requireAuth($this->getAllowedRoles());
+
+        if (!$this->canMutate()) {
+             Application::$app->session->setFlash('error', 'You do not have permission to perform this action.');
+             $this->redirect($_SERVER['HTTP_REFERER'] ?? '/dashboard');
+        }
 
         if ($request->isPost()) {
             $data = $request->getBody();
@@ -96,6 +119,11 @@ abstract class CrudController extends Controller
     public function update(Request $request)
     {
         $this->requireAuth($this->getAllowedRoles());
+
+        if (!$this->canMutate()) {
+             Application::$app->session->setFlash('error', 'You do not have permission to perform this action.');
+             $this->redirect($_SERVER['HTTP_REFERER'] ?? '/dashboard');
+        }
 
         if ($request->isPost()) {
             $data = $request->getBody();
@@ -150,6 +178,11 @@ abstract class CrudController extends Controller
     {
         $this->requireAuth($this->getAllowedRoles());
 
+        if (!$this->canMutate()) {
+             Application::$app->session->setFlash('error', 'You do not have permission to perform this action.');
+             $this->redirect($_SERVER['HTTP_REFERER'] ?? '/dashboard');
+        }
+
         if ($request->isPost()) {
             $data = $request->getBody();
             $id = $data['id'] ?? null;
@@ -173,10 +206,22 @@ abstract class CrudController extends Controller
             }
 
             $tableName = $modelClass::tableName();
-            $sql = "DELETE FROM $tableName WHERE id = :id";
+
+            // Check if model supports soft delete by inspecting attributes
+            $attributes = clone $record;
+            $supportsSoftDelete = property_exists($attributes, 'deleted_at');
+
+            if ($supportsSoftDelete) {
+                $sql = "UPDATE $tableName SET deleted_at = CURRENT_TIMESTAMP WHERE id = :id";
+            } else {
+                $sql = "DELETE FROM $tableName WHERE id = :id";
+            }
+
             $stmt = $modelClass::prepare($sql);
             if ($stmt->execute([':id' => $id])) {
-                Application::$app->logAudit('Deleted', (new \ReflectionClass($modelClass))->getShortName(), $id, $record, null);
+                $actionType = $supportsSoftDelete ? 'Soft Deleted' : 'Deleted';
+                Application::$app->logAudit($actionType, (new \ReflectionClass($modelClass))->getShortName(), $id, $record, null);
+
                 if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
                     Application::$app->session->setFlash('success', 'Record deleted successfully.');
                     $this->redirect($_SERVER['HTTP_REFERER'] ?? '/dashboard');
