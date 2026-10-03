@@ -74,3 +74,24 @@ Application::$app->router->get('/portal', [CustomerPortalController::class, 'das
 
 // Cleaner Dashboard
 Application::$app->router->get('/cleaner/dashboard', [CleanerController::class, 'dashboard']);
+
+use app\Controllers\NotificationController;
+use app\Controllers\ComplaintController;
+use app\Controllers\ExpenseController;
+
+// Web Push Subscriptions
+Application::$app->router->post('/api/notifications/subscribe', [NotificationController::class, 'subscribe']);
+
+// Complaints CRUD
+Application::$app->router->get('/complaints', [ComplaintController::class, 'index']);
+Application::$app->router->post('/complaints', [ComplaintController::class, 'create']);
+Application::$app->router->get('/complaints/view', [ComplaintController::class, 'view']);
+Application::$app->router->post('/complaints/update', [ComplaintController::class, 'update']);
+Application::$app->router->post('/complaints/delete', [ComplaintController::class, 'delete']);
+
+// Expenses CRUD
+Application::$app->router->get('/expenses', [ExpenseController::class, 'index']);
+Application::$app->router->post('/expenses', [ExpenseController::class, 'create']);
+Application::$app->router->get('/expenses/view', [ExpenseController::class, 'view']);
+Application::$app->router->post('/expenses/update', [ExpenseController::class, 'update']);
+Application::$app->router->post('/expenses/delete', [ExpenseController::class, 'delete']);

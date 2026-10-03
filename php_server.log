@@ -1,0 +1,4 @@
+[Sat Oct  3 15:18:12 2026] PHP 8.3.6 Development Server (http://localhost:8000) started
+[Sat Oct  3 15:18:48 2026] [::1]:33138 Accepted
+[Sat Oct  3 15:18:48 2026] [::1]:33138 [302]: GET /index.php?url=/complaints
+[Sat Oct  3 15:18:48 2026] [::1]:33138 Closing
