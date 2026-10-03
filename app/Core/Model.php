@@ -41,6 +41,28 @@ abstract class Model
         return true;
     }
 
+    public function update()
+    {
+        $tableName = $this->tableName();
+        $attributes = $this->attributes();
+
+        // Remove empty values or primary keys from update set if necessary,
+        // but for a true update we typically bind everything except 'id'
+        $filteredAttributes = array_filter($attributes, fn($attr) => $attr !== 'id');
+
+        $params = array_map(fn($attr) => "$attr = :$attr", $filteredAttributes);
+        $sql = "UPDATE $tableName SET " . implode(', ', $params) . " WHERE id = :id";
+
+        $statement = self::prepare($sql);
+
+        foreach ($filteredAttributes as $attribute) {
+            $statement->bindValue(":$attribute", $this->{$attribute});
+        }
+        $statement->bindValue(":id", $this->id);
+
+        return $statement->execute();
+    }
+
     public static function prepare($sql)
     {
         return Application::$app->db->pdo->prepare($sql);

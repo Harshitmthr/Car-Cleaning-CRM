@@ -93,6 +93,59 @@ abstract class CrudController extends Controller
         }
     }
 
+    public function update(Request $request)
+    {
+        $this->requireAuth($this->getAllowedRoles());
+
+        if ($request->isPost()) {
+            $data = $request->getBody();
+            $id = $data['id'] ?? null;
+
+            if (!$id) {
+                if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                    Application::$app->session->setFlash('error', 'ID is required for update.');
+                    $this->redirect($_SERVER['HTTP_REFERER'] ?? '/dashboard');
+                }
+                return $this->json(['status' => 'error', 'message' => 'ID is required'], 400);
+            }
+
+            $modelClass = $this->getModelClass();
+            $record = $modelClass::findOne(['id' => $id]);
+
+            if (!$record) {
+                if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                    Application::$app->session->setFlash('error', 'Record not found.');
+                    $this->redirect($_SERVER['HTTP_REFERER'] ?? '/dashboard');
+                }
+                return $this->json(['status' => 'error', 'message' => 'Record not found'], 404);
+            }
+
+            // Clone previous record for audit log diff
+            $previousRecord = clone $record;
+
+            // Load new data over existing record
+            $record->loadData($data);
+
+            if ($this->beforeUpdate($record, $data)) {
+                if ($record->update()) {
+                    Application::$app->logAudit('Updated', (new \ReflectionClass($modelClass))->getShortName(), $id, $previousRecord, $data);
+
+                    if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                         Application::$app->session->setFlash('success', 'Record updated successfully.');
+                         $this->redirect($_SERVER['HTTP_REFERER'] ?? '/dashboard');
+                    }
+                    return $this->json(['status' => 'success', 'message' => 'Record updated successfully']);
+                }
+            }
+
+            if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                 Application::$app->session->setFlash('error', 'Failed to update record.');
+                 $this->redirect($_SERVER['HTTP_REFERER'] ?? '/dashboard');
+            }
+            return $this->json(['status' => 'error', 'message' => 'Failed to update record'], 500);
+        }
+    }
+
     public function delete(Request $request)
     {
         $this->requireAuth($this->getAllowedRoles());
@@ -143,6 +196,14 @@ abstract class CrudController extends Controller
      * Hook to override in child classes for custom logic before saving a new record.
      */
     protected function beforeCreate($record, $data): bool
+    {
+        return true;
+    }
+
+    /**
+     * Hook to override in child classes for custom logic before updating a record.
+     */
+    protected function beforeUpdate($record, $data): bool
     {
         return true;
     }

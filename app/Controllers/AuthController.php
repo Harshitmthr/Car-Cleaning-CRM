@@ -34,21 +34,13 @@ class AuthController extends Controller
                 $user = User::findOne(['mobile' => $identifier]);
             }
 
-            // Also check customers table if not found in users
-            if (!$user) {
-                // Customer logic would go here, simplified for now
-                // $customer = Customer::findOne(...)
-            }
-
             if ($user && password_verify($password, $user->password)) {
                 if ($user->status !== 'Active') {
                      Application::$app->session->setFlash('error', 'Account is suspended or inactive');
-                     return $this->render('auth/login');
+                     return $this->redirect('/login');
                 }
 
-                // Load role
                 $user->loadRoleAndPermissions();
-
                 Application::$app->session->regenerate(); // Prevent session fixation
                 Application::$app->session->set('user_id', $user->id);
                 Application::$app->session->set('user_type', 'staff');
@@ -58,10 +50,38 @@ class AuthController extends Controller
                     $this->redirect('/change-password');
                 }
 
+                if ($user->role_name === 'Cleaner') {
+                    $this->redirect('/cleaner/dashboard');
+                }
+
                 $this->redirect('/dashboard');
-            } else {
-                Application::$app->session->setFlash('error', 'Invalid credentials');
             }
+
+            // Check customers table if not found in staff users
+            $customer = null;
+            if (!$user) {
+                if (filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
+                    $customer = \app\Models\Customer::findOne(['email' => $identifier]);
+                } else {
+                    $customer = \app\Models\Customer::findOne(['mobile' => $identifier]);
+                }
+            }
+
+            if ($customer && password_verify($password, $customer->password)) {
+                if ($customer->status !== 'Active') {
+                     Application::$app->session->setFlash('error', 'Account is suspended or inactive');
+                     return $this->redirect('/login');
+                }
+
+                Application::$app->session->regenerate(); // Prevent session fixation
+                Application::$app->session->set('user_id', $customer->id);
+                Application::$app->session->set('user_type', 'customer');
+                Application::$app->session->set('user_role', 'Customer');
+
+                $this->redirect('/portal');
+            }
+
+            Application::$app->session->setFlash('error', 'Invalid credentials');
         }
 
         // Use a clean layout for login

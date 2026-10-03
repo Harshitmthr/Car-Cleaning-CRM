@@ -71,17 +71,29 @@ class Application
     public function view($view, $params = [])
     {
         // Add layout handling
-        $layoutContent = $this->layoutContent();
+        $layoutName = $params['layout'] ?? 'main';
+
+        $layoutContent = $this->layoutContent($layoutName);
         $viewContent = $this->renderOnlyView($view, $params);
+
+        // If layout is explicitly set to false or empty, just return view content
+        if (!$layoutName || $layoutName === 'none') {
+             return $viewContent;
+        }
+
         return str_replace('{{content}}', $viewContent, $layoutContent);
     }
 
-    protected function layoutContent()
+    protected function layoutContent($layoutName)
     {
-        $layout = 'main'; // default
-        // Could be set by controller
         ob_start();
-        include_once ROOT_DIR . "/app/Views/layouts/$layout.php";
+        $layoutPath = ROOT_DIR . "/app/Views/layouts/$layoutName.php";
+        if (file_exists($layoutPath)) {
+            include_once $layoutPath;
+        } else {
+            // Fallback to a bare layout if specified doesn't exist
+            echo "{{content}}";
+        }
         return ob_get_clean();
     }
 

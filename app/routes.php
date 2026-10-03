@@ -65,3 +65,12 @@ Application::$app->router->post('/leads/delete', [LeadController::class, 'delete
 // Forced Password Change
 Application::$app->router->get('/change-password', [AuthController::class, 'changePassword']);
 Application::$app->router->post('/change-password', [AuthController::class, 'changePassword']);
+
+use app\Controllers\CustomerPortalController;
+use app\Controllers\CleanerController;
+
+// Customer Portal
+Application::$app->router->get('/portal', [CustomerPortalController::class, 'dashboard']);
+
+// Cleaner Dashboard
+Application::$app->router->get('/cleaner/dashboard', [CleanerController::class, 'dashboard']);
