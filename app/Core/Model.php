@@ -1,0 +1,85 @@
+<?php
+
+namespace app\Core;
+
+abstract class Model
+{
+    abstract public static function tableName(): string;
+    abstract public function attributes(): array;
+
+    public function loadData($data)
+    {
+        foreach ($data as $key => $value) {
+            if (property_exists($this, $key)) {
+                $this->{$key} = $value;
+            }
+        }
+    }
+
+    public function save()
+    {
+        $tableName = $this->tableName();
+        $attributes = $this->attributes();
+
+        // Remove empty values that might cause insertion errors for auto-increment fields
+        $filteredAttributes = [];
+        foreach ($attributes as $attr) {
+             if (isset($this->{$attr}) && $this->{$attr} !== '') {
+                 $filteredAttributes[] = $attr;
+             }
+        }
+
+        $params = array_map(fn($attr) => ":$attr", $filteredAttributes);
+        $statement = self::prepare("INSERT INTO $tableName (" . implode(',', $filteredAttributes) . ")
+                VALUES(" . implode(',', $params) . ")");
+
+        foreach ($filteredAttributes as $attribute) {
+            $statement->bindValue(":$attribute", $this->{$attribute});
+        }
+
+        $statement->execute();
+        return true;
+    }
+
+    public static function prepare($sql)
+    {
+        return Application::$app->db->pdo->prepare($sql);
+    }
+
+    public static function findOne($where)
+    {
+        $tableName = static::tableName();
+        $attributes = array_keys($where);
+        $sql = implode("AND ", array_map(fn($attr) => "$attr = :$attr", $attributes));
+
+        $statement = self::prepare("SELECT * FROM $tableName WHERE $sql");
+        foreach ($where as $key => $item) {
+            $statement->bindValue(":$key", $item);
+        }
+
+        $statement->execute();
+        return $statement->fetchObject(static::class);
+    }
+
+    public static function findAll($where = [])
+    {
+        $tableName = static::tableName();
+
+        if (empty($where)) {
+            $statement = self::prepare("SELECT * FROM $tableName");
+            $statement->execute();
+            return $statement->fetchAll(\PDO::FETCH_CLASS, static::class);
+        }
+
+        $attributes = array_keys($where);
+        $sql = implode("AND ", array_map(fn($attr) => "$attr = :$attr", $attributes));
+
+        $statement = self::prepare("SELECT * FROM $tableName WHERE $sql");
+        foreach ($where as $key => $item) {
+            $statement->bindValue(":$key", $item);
+        }
+
+        $statement->execute();
+        return $statement->fetchAll(\PDO::FETCH_CLASS, static::class);
+    }
+}

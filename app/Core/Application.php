@@ -1,0 +1,79 @@
+<?php
+
+namespace app\Core;
+
+class Application
+{
+    public static Application $app;
+    public Router $router;
+    public Database $db;
+    public Session $session;
+
+    public function __construct()
+    {
+        self::$app = $this;
+        $this->router = new Router();
+
+        // Start session early
+        $this->session = new Session();
+
+        // Connect DB if configured
+        if (defined('DB_HOST')) {
+            $this->db = new Database(DB_HOST, DB_NAME, DB_USER, DB_PASS);
+        }
+
+        $this->loadRoutes();
+    }
+
+    private function loadRoutes()
+    {
+        // Load defined routes. Could be moved to a routes.php file.
+        $routesFile = ROOT_DIR . '/app/routes.php';
+        if (file_exists($routesFile)) {
+            require_once $routesFile;
+        }
+    }
+
+    public function run()
+    {
+        try {
+            echo $this->router->resolve();
+        } catch (\Exception $e) {
+            // Global exception handler
+            http_response_code(500);
+            error_log($e->getMessage()); // Log securely
+            if (defined('ENV') && ENV === 'dev') {
+                 echo "Error: " . $e->getMessage();
+            } else {
+                 echo "System Execution Error (500). Please contact administrator.";
+            }
+        }
+    }
+
+    public function view($view, $params = [])
+    {
+        // Add layout handling
+        $layoutContent = $this->layoutContent();
+        $viewContent = $this->renderOnlyView($view, $params);
+        return str_replace('{{content}}', $viewContent, $layoutContent);
+    }
+
+    protected function layoutContent()
+    {
+        $layout = 'main'; // default
+        // Could be set by controller
+        ob_start();
+        include_once ROOT_DIR . "/app/Views/layouts/$layout.php";
+        return ob_get_clean();
+    }
+
+    protected function renderOnlyView($view, $params)
+    {
+        foreach ($params as $key => $value) {
+            $$key = $value;
+        }
+        ob_start();
+        include_once ROOT_DIR . "/app/Views/$view.php";
+        return ob_get_clean();
+    }
+}
