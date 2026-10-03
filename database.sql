@@ -267,3 +267,19 @@ CREATE TABLE IF NOT EXISTS `campaigns` (
   PRIMARY KEY (`id`),
   FOREIGN KEY (`created_by`) REFERENCES `users` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Table structure for table `customer_packages` (Package Assignment)
+CREATE TABLE IF NOT EXISTS `customer_packages` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `customer_id` int(11) NOT NULL,
+  `package_id` int(11) NOT NULL,
+  `start_date` date NOT NULL,
+  `end_date` date DEFAULT NULL,
+  `status` enum('Active','Expired','Cancelled') DEFAULT 'Active',
+  `assigned_by` int(11) DEFAULT NULL,
+  `created_at` timestamp DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  FOREIGN KEY (`customer_id`) REFERENCES `customers` (`id`) ON DELETE CASCADE,
+  FOREIGN KEY (`package_id`) REFERENCES `packages` (`id`),
+  FOREIGN KEY (`assigned_by`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

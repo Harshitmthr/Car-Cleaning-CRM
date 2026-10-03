@@ -3,9 +3,47 @@
         <h1 class="h3 mb-0 text-gray-800">Email & Push Campaigns</h1>
         <p class="text-muted">Broadcast messages to specific customer or staff segments.</p>
     </div>
-    <button class="btn btn-primary" onclick="alert('Open compose modal')">
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createCampaignModal">
         + Create Campaign
     </button>
+</div>
+
+<!-- Create Campaign Modal -->
+<div class="modal fade" id="createCampaignModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form method="POST" action="<?php echo BASE_URL; ?>/campaigns">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold">Compose Campaign</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Subject / Push Title</label>
+                        <input type="text" name="subject" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Target Audience</label>
+                        <select name="audience" class="form-select" required>
+                            <option value="All Customers">All Customers</option>
+                            <option value="Active Customers">Active Customers</option>
+                            <option value="All Staff">All Staff</option>
+                            <option value="Cleaners">Cleaners Only</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Message Body</label>
+                        <textarea name="body" class="form-control" rows="5" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save as Draft</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 <div class="card shadow-sm border-0 rounded-4 mb-4">

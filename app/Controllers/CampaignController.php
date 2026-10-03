@@ -32,7 +32,7 @@ class CampaignController extends CrudController
         return true;
     }
 
-    // A mock action to simulate sending the campaign
+    // Handle dispatching logic
     public function send(Request $request)
     {
         $this->requireAuth(['Admin', 'Manager']);
@@ -45,13 +45,25 @@ class CampaignController extends CrudController
                 $campaign->status = 'Processing';
                 $campaign->update();
 
-                // Real system would dispatch to a background job here.
-                // We'll simulate instant completion.
+                $sentCount = 0;
+
+                // Simple simulated dispatch routing based on Audience
+                if ($campaign->audience === 'All Customers') {
+                    $customers = \app\Models\Customer::findAll();
+                    foreach ($customers as $c) {
+                        if ($c->email) {
+                            if (\app\Core\MailService::send($c->email, $campaign->subject, $campaign->body)) {
+                                $sentCount++;
+                            }
+                        }
+                    }
+                }
+
                 $campaign->status = 'Completed';
-                $campaign->sent_count = rand(5, 50); // mock recipients
+                $campaign->sent_count = $sentCount;
                 $campaign->update();
 
-                Application::$app->session->setFlash('success', 'Campaign queued for sending.');
+                Application::$app->session->setFlash('success', "Campaign sent to $sentCount recipients.");
             }
             $this->redirect('/campaigns');
         }

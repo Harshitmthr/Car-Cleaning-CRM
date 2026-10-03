@@ -3,9 +3,57 @@
         <h1 class="h3 mb-0 text-gray-800">Payments</h1>
         <p class="text-muted">Manage all customer collections and transactions.</p>
     </div>
-    <button class="btn btn-primary" onclick="alert('Open collect payment modal')">
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#collectPaymentModal">
         Collect Payment
     </button>
+</div>
+
+<!-- Collect Payment Modal -->
+<div class="modal fade" id="collectPaymentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form method="POST" action="<?php echo BASE_URL; ?>/payments">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold">Record Payment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Customer ID</label>
+                        <input type="number" name="customer_id" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Amount (₹)</label>
+                        <input type="number" step="0.01" name="amount" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Payment Method</label>
+                        <select name="payment_method" class="form-select" required>
+                            <option value="Cash">Cash</option>
+                            <option value="Online">Online / Gateway</option>
+                            <option value="QR">QR Code</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Internal Transaction ID</label>
+                        <input type="text" name="internal_txn_id" class="form-control" value="<?php echo 'TXN-' . time(); ?>" required readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Status</label>
+                        <select name="status" class="form-select" required>
+                            <option value="Success">Success</option>
+                            <option value="Pending">Pending</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Payment</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 <div class="card shadow-sm border-0 rounded-4 mb-4">

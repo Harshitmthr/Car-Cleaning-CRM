@@ -124,3 +124,7 @@ Application::$app->router->post('/campaigns/send', [CampaignController::class, '
 
 // Web Push Broadcast Trigger
 Application::$app->router->post('/notifications/broadcast', [NotificationController::class, 'broadcast']);
+// Customer Package Assignment
+Application::$app->router->post('/customers/assign-package', [CustomerController::class, 'assignPackage']);
+// Payment Receipt
+Application::$app->router->get('/payments/receipt', [PaymentController::class, 'receipt']);
