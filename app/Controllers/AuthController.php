@@ -73,4 +73,41 @@ class AuthController extends Controller
         Application::$app->session->destroy();
         $this->redirect('/login');
     }
+
+    public function changePassword(Request $request)
+    {
+        $userId = Application::$app->session->get('user_id');
+        if (!$userId) {
+            $this->redirect('/login');
+        }
+
+        if ($request->isPost()) {
+            $body = $request->getBody();
+            $newPassword = $body['new_password'] ?? '';
+            $confirmPassword = $body['confirm_password'] ?? '';
+
+            if (empty($newPassword) || $newPassword !== $confirmPassword) {
+                 Application::$app->session->setFlash('error', 'Passwords do not match or are empty.');
+                 return $this->render('auth/change-password', ['layout' => 'auth']);
+            }
+
+            // Update user password and clear force flag
+            $user = User::findOne(['id' => $userId]);
+            if ($user) {
+                $user->password = password_hash($newPassword, PASSWORD_DEFAULT);
+                $user->force_password_change = 0;
+
+                // Use raw query for targeted update
+                $sql = "UPDATE users SET password = :pwd, force_password_change = 0 WHERE id = :id";
+                $stmt = User::prepare($sql);
+                if ($stmt->execute([':pwd' => $user->password, ':id' => $userId])) {
+                     Application::$app->logAudit('Password Changed', 'User', $userId);
+                     $this->redirect('/dashboard');
+                }
+            }
+            Application::$app->session->setFlash('error', 'Error updating password.');
+        }
+
+        return $this->render('auth/change-password', ['layout' => 'auth']);
+    }
 }

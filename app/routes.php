@@ -13,8 +13,8 @@ use app\Controllers\CustomerController;
 use app\Controllers\JobController;
 use app\Controllers\AttendanceController;
 
-Application::$app->router->get('/api/customers', [CustomerController::class, 'index']);
-Application::$app->router->post('/api/customers', [CustomerController::class, 'create']);
+Application::$app->router->get('/customers', [CustomerController::class, 'index']);
+Application::$app->router->post('/customers', [CustomerController::class, 'create']);
 
 Application::$app->router->get('/api/jobs/daily', [JobController::class, 'dailyAssignment']);
 Application::$app->router->post('/api/jobs/status', [JobController::class, 'updateStatus']);
@@ -29,27 +29,39 @@ Application::$app->router->post('/webhook/razorpay', [WebhookController::class, 
 Application::$app->router->post('/webhook/cashfree', [WebhookController::class, 'cashfree']);
 
 // System Updates
-Application::$app->router->get('/api/system/updates', [SystemUpdateController::class, 'index']);
-Application::$app->router->post('/api/system/updates/upload', [SystemUpdateController::class, 'upload']);
+Application::$app->router->get('/system/updates', [SystemUpdateController::class, 'index']);
+Application::$app->router->post('/system/updates/upload', [SystemUpdateController::class, 'upload']);
 
 use app\Controllers\StaffController;
 use app\Controllers\PackageController;
 use app\Controllers\LocationController;
 
-// Staff CRUD API
-Application::$app->router->get('/api/staff', [StaffController::class, 'index']);
-Application::$app->router->post('/api/staff', [StaffController::class, 'create']);
-Application::$app->router->get('/api/staff/view', [StaffController::class, 'view']);
-Application::$app->router->post('/api/staff/delete', [StaffController::class, 'delete']);
+// Staff CRUD
+Application::$app->router->get('/staff', [StaffController::class, 'index']);
+Application::$app->router->post('/staff', [StaffController::class, 'create']);
+Application::$app->router->get('/staff/view', [StaffController::class, 'view']);
+Application::$app->router->post('/staff/delete', [StaffController::class, 'delete']);
 
-// Packages CRUD API
-Application::$app->router->get('/api/packages', [PackageController::class, 'index']);
-Application::$app->router->post('/api/packages', [PackageController::class, 'create']);
-Application::$app->router->get('/api/packages/view', [PackageController::class, 'view']);
-Application::$app->router->post('/api/packages/delete', [PackageController::class, 'delete']);
+// Packages CRUD
+Application::$app->router->get('/packages', [PackageController::class, 'index']);
+Application::$app->router->post('/packages', [PackageController::class, 'create']);
+Application::$app->router->get('/packages/view', [PackageController::class, 'view']);
+Application::$app->router->post('/packages/delete', [PackageController::class, 'delete']);
 
-// Locations CRUD API
-Application::$app->router->get('/api/locations', [LocationController::class, 'index']);
-Application::$app->router->post('/api/locations', [LocationController::class, 'create']);
-Application::$app->router->get('/api/locations/view', [LocationController::class, 'view']);
-Application::$app->router->post('/api/locations/delete', [LocationController::class, 'delete']);
+// Locations CRUD
+Application::$app->router->get('/locations', [LocationController::class, 'index']);
+Application::$app->router->post('/locations', [LocationController::class, 'create']);
+Application::$app->router->get('/locations/view', [LocationController::class, 'view']);
+Application::$app->router->post('/locations/delete', [LocationController::class, 'delete']);
+
+use app\Controllers\LeadController;
+
+// Leads CRUD
+Application::$app->router->get('/leads', [LeadController::class, 'index']);
+Application::$app->router->post('/leads', [LeadController::class, 'create']);
+Application::$app->router->get('/leads/view', [LeadController::class, 'view']);
+Application::$app->router->post('/leads/delete', [LeadController::class, 'delete']);
+
+// Forced Password Change
+Application::$app->router->get('/change-password', [AuthController::class, 'changePassword']);
+Application::$app->router->post('/change-password', [AuthController::class, 'changePassword']);

@@ -74,10 +74,20 @@ abstract class CrudController extends Controller
             // Allow child classes to add custom before-save logic
             if ($this->beforeCreate($record, $data)) {
                 if ($record->save()) {
-                    // Assuming ID is returned or we just log success. Base model save needs improvement to return ID if needed.
                     Application::$app->logAudit('Created', (new \ReflectionClass($modelClass))->getShortName(), null, null, $data);
+
+                    if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                         Application::$app->session->setFlash('success', 'Record created successfully.');
+                         // Redirect back to referring page or index
+                         $this->redirect($_SERVER['HTTP_REFERER'] ?? '/dashboard');
+                    }
                     return $this->json(['status' => 'success', 'message' => 'Record created successfully']);
                 }
+            }
+
+            if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                 Application::$app->session->setFlash('error', 'Failed to create record.');
+                 $this->redirect($_SERVER['HTTP_REFERER'] ?? '/dashboard');
             }
             return $this->json(['status' => 'error', 'message' => 'Failed to create record'], 500);
         }
@@ -91,6 +101,10 @@ abstract class CrudController extends Controller
             $data = $request->getBody();
             $id = $data['id'] ?? null;
             if (!$id) {
+                if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                    Application::$app->session->setFlash('error', 'ID is required to delete.');
+                    $this->redirect($_SERVER['HTTP_REFERER'] ?? '/dashboard');
+                }
                 return $this->json(['status' => 'error', 'message' => 'ID is required'], 400);
             }
 
@@ -98,6 +112,10 @@ abstract class CrudController extends Controller
             $record = $modelClass::findOne(['id' => $id]);
 
             if (!$record) {
+                if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                    Application::$app->session->setFlash('error', 'Record not found.');
+                    $this->redirect($_SERVER['HTTP_REFERER'] ?? '/dashboard');
+                }
                 return $this->json(['status' => 'error', 'message' => 'Record not found'], 404);
             }
 
@@ -106,9 +124,17 @@ abstract class CrudController extends Controller
             $stmt = $modelClass::prepare($sql);
             if ($stmt->execute([':id' => $id])) {
                 Application::$app->logAudit('Deleted', (new \ReflectionClass($modelClass))->getShortName(), $id, $record, null);
+                if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                    Application::$app->session->setFlash('success', 'Record deleted successfully.');
+                    $this->redirect($_SERVER['HTTP_REFERER'] ?? '/dashboard');
+                }
                 return $this->json(['status' => 'success', 'message' => 'Record deleted successfully']);
             }
 
+            if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                Application::$app->session->setFlash('error', 'Failed to delete record.');
+                $this->redirect($_SERVER['HTTP_REFERER'] ?? '/dashboard');
+            }
             return $this->json(['status' => 'error', 'message' => 'Failed to delete record'], 500);
         }
     }
