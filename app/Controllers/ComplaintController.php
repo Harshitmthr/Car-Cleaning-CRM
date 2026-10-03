@@ -19,13 +19,66 @@ class ComplaintController extends CrudController
 
     protected function getAllowedRoles(): array
     {
-        return ['Admin', 'Manager', 'Supervisor'];
+        return ['Admin', 'Manager', 'Supervisor', 'Customer'];
     }
 
-    protected function beforeCreate($record, $data): bool
+    protected function canMutate(): bool
+    {
+        $role = \app\Core\Application::$app->session->get('user_role');
+        // Customers are allowed to create/mutate their own complaints
+        return in_array($role, ['Admin', 'Manager', 'Customer']);
+    }
+
+    public function index(\app\Core\Request $request)
+    {
+        $this->requireAuth($this->getAllowedRoles());
+
+        $role = \app\Core\Application::$app->session->get('user_role');
+        $userId = \app\Core\Application::$app->session->get('user_id');
+
+        // Customers can only see their own complaints
+        if ($role === 'Customer') {
+            $records = Complaint::findAll(['customer_id' => $userId]);
+        } else {
+            $records = Complaint::findAll();
+        }
+
+        if ($request->isPost() || isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+             return $this->json(['status' => 'success', 'data' => $records]);
+        }
+
+        return $this->render($this->getViewPath() . 'index', [
+            'records' => $records,
+            'layout' => $role === 'Customer' ? 'main' : 'main' // In a full app, customers might have a 'portal' layout
+        ]);
+    }
+
+    protected function beforeCreate($record, &$data): bool
     {
         $record->complaint_number = 'CMP-' . strtoupper(substr(uniqid(), -6));
         $record->status = 'Open';
+
+        // Force customer_id if a customer is creating it
+        if (\app\Core\Application::$app->session->get('user_role') === 'Customer') {
+             $record->customer_id = \app\Core\Application::$app->session->get('user_id');
+        }
+
+        return true;
+    }
+
+    protected function beforeUpdate($record, &$data): bool
+    {
+        // Customers cannot edit other customers' complaints, nor update priority/status/assignment
+        if (\app\Core\Application::$app->session->get('user_role') === 'Customer') {
+            if ($record->customer_id != \app\Core\Application::$app->session->get('user_id')) {
+                \app\Core\Application::$app->session->setFlash('error', 'Unauthorized.');
+                $this->redirect('/complaints');
+            }
+            // Strip out sensitive updates if they are attempted by customer
+            unset($record->priority);
+            unset($record->status);
+            unset($record->assigned_to);
+        }
         return true;
     }
 }

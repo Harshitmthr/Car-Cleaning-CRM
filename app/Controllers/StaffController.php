@@ -23,8 +23,16 @@ class StaffController extends CrudController
         return ['Admin', 'Manager'];
     }
 
-    protected function beforeCreate($record, $data): bool
+    protected function beforeCreate($record, &$data): bool
     {
+        // Prevent Managers from creating Admins (Privilege Escalation)
+        $currentUserRole = \app\Core\Application::$app->session->get('user_role');
+        if ($currentUserRole === 'Manager' && isset($record->role_id) && $record->role_id == 1) {
+             // Force fallback to standard Staff/Cleaner if they attempt escalation
+             $record->role_id = 4;
+             $data['role_id'] = 4;
+        }
+
         // Hash password before saving
         if (!empty($data['password'])) {
             $record->password = password_hash($data['password'], PASSWORD_DEFAULT);
@@ -33,6 +41,26 @@ class StaffController extends CrudController
             $record->password = password_hash($data['mobile'], PASSWORD_DEFAULT);
             $record->force_password_change = 1;
         }
+        return true;
+    }
+
+    protected function beforeUpdate($record, &$data): bool
+    {
+        $currentUserRole = \app\Core\Application::$app->session->get('user_role');
+        if ($currentUserRole === 'Manager' && isset($record->role_id) && $record->role_id == 1) {
+             // Block update attempt entirely to protect existing admin accounts
+             \app\Core\Application::$app->session->setFlash('error', 'Managers cannot modify Admin accounts or escalate privileges.');
+             $this->redirect('/staff');
+        }
+
+        // If password is being updated, hash it
+        if (!empty($data['password'])) {
+             $record->password = password_hash($data['password'], PASSWORD_DEFAULT);
+        } else {
+             // Retain old password if not updating
+             unset($record->password);
+        }
+
         return true;
     }
 

@@ -1,7 +1,4 @@
-[Sat Oct  3 16:46:11 2026] PHP 8.3.6 Development Server (http://localhost:8000) started
-[Sat Oct  3 16:46:53 2026] [::1]:49380 Accepted
-[Sat Oct  3 16:46:53 2026] [::1]:49380 [302]: HEAD /index.php?url=/payments/receipt&id=1
-[Sat Oct  3 16:46:53 2026] [::1]:49380 Closing
-[Sat Oct  3 16:47:31 2026] [::1]:51948 Accepted
-[Sat Oct  3 16:47:31 2026] [::1]:51948 [404]: HEAD /index.php?url=/payments/receipt&id=1
-[Sat Oct  3 16:47:31 2026] [::1]:51948 Closing
+[Sat Oct  3 17:37:38 2026] PHP 8.3.6 Development Server (http://localhost:8000) started
+[Sat Oct  3 17:38:34 2026] [::1]:42466 Accepted
+[Sat Oct  3 17:38:34 2026] [::1]:42466 [200]: HEAD /backups/test.txt
+[Sat Oct  3 17:38:34 2026] [::1]:42466 Closing

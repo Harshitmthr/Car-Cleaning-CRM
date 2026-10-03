@@ -44,10 +44,10 @@
 
                         <div class="d-grid gap-2">
                             <?php if ($job['status'] === 'Pending'): ?>
-                                <button class="btn btn-primary fw-bold" onclick="startJob(<?php echo $job['id']; ?>)">Start Cleaning</button>
+                                <button class="btn btn-primary fw-bold" onclick="triggerJobCompletion(<?php echo $job['id']; ?>)">Complete Cleaning</button>
                                 <button class="btn btn-outline-danger btn-sm" onclick="reportIssue(<?php echo $job['id']; ?>)">Report Issue</button>
                             <?php else: ?>
-                                <button class="btn btn-light text-primary" disabled>View Details</button>
+                                <button class="btn btn-light text-primary" disabled>Completed</button>
                             <?php endif; ?>
                         </div>
                     </div>
@@ -56,6 +56,17 @@
         <?php endforeach; ?>
     <?php endif; ?>
 </div>
+
+<!-- Hidden form for capturing image and GPS -->
+<form id="jobCompletionForm" method="POST" action="<?php echo BASE_URL; ?>/api/jobs/status" enctype="multipart/form-data" style="display:none;">
+    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">
+    <input type="hidden" name="job_id" id="formJobId">
+    <input type="hidden" name="status" value="Completed">
+    <input type="hidden" name="lat" id="formLat">
+    <input type="hidden" name="lng" id="formLng">
+    <!-- capture="environment" forces the rear camera on mobile -->
+    <input type="file" name="proof_image" id="formImageCapture" accept="image/*" capture="environment">
+</form>
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
@@ -108,10 +119,41 @@ document.addEventListener('DOMContentLoaded', () => {
     updateTimers();
 });
 
-function startJob(id) {
-    alert("Camera/GPS integration will launch for Job ID: " + id);
+const fileInput = document.getElementById('formImageCapture');
+const jobForm = document.getElementById('jobCompletionForm');
+
+function triggerJobCompletion(id) {
+    document.getElementById('formJobId').value = id;
+
+    // Check if Geolocation is supported
+    if (navigator.geolocation) {
+        // First get GPS, then trigger camera
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                document.getElementById('formLat').value = position.coords.latitude;
+                document.getElementById('formLng').value = position.coords.longitude;
+                // Once GPS is grabbed, open camera
+                fileInput.click();
+            },
+            (error) => {
+                alert("GPS location is mandatory to complete a job. Please enable it.");
+            },
+            { enableHighAccuracy: true, maximumAge: 0 }
+        );
+    } else {
+        alert("Geolocation is not supported by this browser.");
+    }
 }
+
+// When a photo is captured, submit the form automatically
+fileInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) {
+        jobForm.submit();
+    }
+});
+
 function reportIssue(id) {
-    alert("Issue modal for Job ID: " + id);
+    // In a real flow, this would open a modal to select an issue type and update status accordingly
+    alert("Issue reporting modal for Job ID: " + id);
 }
 </script>

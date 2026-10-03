@@ -82,7 +82,8 @@ class SystemUpdateController extends Controller
             }
 
             // Create a pre-update backup of ROOT_DIR to enable safe rollback
-            $backupFile = ROOT_DIR . '/backups/backup_pre_update_' . time() . '.zip';
+            $safeHash = bin2hex(random_bytes(16));
+            $backupFile = ROOT_DIR . '/backups/backup_pre_update_' . $safeHash . '.zip';
             if (!is_dir(ROOT_DIR . '/backups')) {
                  mkdir(ROOT_DIR . '/backups', 0755, true);
             }

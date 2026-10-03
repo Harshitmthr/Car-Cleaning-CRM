@@ -92,7 +92,16 @@ abstract class CrudController extends Controller
             $modelClass = $this->getModelClass();
             $record = new $modelClass();
 
-            $record->loadData($data);
+            // Filter payload to prevent mass assignment of protected fields (e.g. role_id by a non-admin)
+            $safeData = [];
+            $attributes = $record->attributes();
+            foreach ($attributes as $attr) {
+                if (isset($data[$attr])) {
+                    $safeData[$attr] = $data[$attr];
+                }
+            }
+
+            $record->loadData($safeData);
 
             // Allow child classes to add custom before-save logic
             if ($this->beforeCreate($record, $data)) {
@@ -151,10 +160,19 @@ abstract class CrudController extends Controller
             // Clone previous record for audit log diff
             $previousRecord = clone $record;
 
-            // Load new data over existing record
-            $record->loadData($data);
+            // Filter payload to prevent mass assignment
+            $safeData = [];
+            $attributes = $record->attributes();
+            foreach ($attributes as $attr) {
+                if (isset($data[$attr])) {
+                    $safeData[$attr] = $data[$attr];
+                }
+            }
 
-            if ($this->beforeUpdate($record, $data)) {
+            // Load new data over existing record
+            $record->loadData($safeData);
+
+            if ($this->beforeUpdate($record, $safeData)) {
                 if ($record->update()) {
                     Application::$app->logAudit('Updated', (new \ReflectionClass($modelClass))->getShortName(), $id, $previousRecord, $data);
 
@@ -240,7 +258,7 @@ abstract class CrudController extends Controller
     /**
      * Hook to override in child classes for custom logic before saving a new record.
      */
-    protected function beforeCreate($record, $data): bool
+    protected function beforeCreate($record, &$data): bool
     {
         return true;
     }
@@ -248,7 +266,7 @@ abstract class CrudController extends Controller
     /**
      * Hook to override in child classes for custom logic before updating a record.
      */
-    protected function beforeUpdate($record, $data): bool
+    protected function beforeUpdate($record, &$data): bool
     {
         return true;
     }
