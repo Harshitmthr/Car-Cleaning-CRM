@@ -128,3 +128,12 @@ Application::$app->router->post('/notifications/broadcast', [NotificationControl
 Application::$app->router->post('/customers/assign-package', [CustomerController::class, 'assignPackage']);
 // Payment Receipt
 Application::$app->router->get('/payments/receipt', [PaymentController::class, 'receipt']);
+
+use app\Controllers\SettingsController;
+
+// Settings
+Application::$app->router->get('/settings', [SettingsController::class, 'index']);
+Application::$app->router->post('/settings', [SettingsController::class, 'save']);
+
+// Customer Portal Profile Update
+Application::$app->router->post('/portal/profile', [CustomerPortalController::class, 'updateProfile']);

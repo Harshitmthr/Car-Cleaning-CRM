@@ -32,16 +32,61 @@ class CustomerPortalController extends Controller
         $vehicles = $stmt->fetchAll();
 
         // Fetch recent payments (simplified)
-        $sql = "SELECT * FROM payments WHERE customer_id = :cid ORDER BY date DESC LIMIT 5";
+        $sql = "SELECT * FROM payments WHERE customer_id = :cid AND deleted_at IS NULL ORDER BY date DESC LIMIT 5";
         $stmt = Payment::prepare($sql);
         $stmt->execute([':cid' => $customerId]);
         $payments = $stmt->fetchAll();
+
+        // Fetch assigned packages
+        $sql = "SELECT cp.*, p.name as package_name, p.description, p.frequency, p.price
+                FROM customer_packages cp
+                JOIN packages p ON cp.package_id = p.id
+                WHERE cp.customer_id = :cid AND cp.status = 'Active'";
+        $stmt = Customer::prepare($sql);
+        $stmt->execute([':cid' => $customerId]);
+        $packages = $stmt->fetchAll();
+
+        // Fetch open complaints
+        $sql = "SELECT * FROM complaints WHERE customer_id = :cid AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 5";
+        $stmt = \app\Models\Complaint::prepare($sql);
+        $stmt->execute([':cid' => $customerId]);
+        $complaints = $stmt->fetchAll();
 
         // Render customer dashboard
         return $this->render('portal/dashboard', [
             'customer' => $customer,
             'vehicles' => $vehicles,
-            'payments' => $payments
+            'payments' => $payments,
+            'packages' => $packages,
+            'complaints' => $complaints
         ]);
+    }
+
+    public function updateProfile(Request $request)
+    {
+        if (Application::$app->session->get('user_type') !== 'customer') {
+            return $this->json(['error' => 'Unauthorized'], 401);
+        }
+
+        if ($request->isPost()) {
+            $data = $request->getBody();
+            $customerId = Application::$app->session->get('user_id');
+            $customer = Customer::findOne(['id' => $customerId]);
+
+            if ($customer) {
+                // Customers can only update specific profile fields
+                $customer->address = $data['address'] ?? $customer->address;
+                $customer->landmark = $data['landmark'] ?? $customer->landmark;
+                $customer->lat = $data['lat'] ?? $customer->lat;
+                $customer->lng = $data['lng'] ?? $customer->lng;
+
+                if ($customer->update()) {
+                     Application::$app->session->setFlash('success', 'Profile and location updated.');
+                } else {
+                     Application::$app->session->setFlash('error', 'Failed to update profile.');
+                }
+            }
+            $this->redirect('/portal');
+        }
     }
 }

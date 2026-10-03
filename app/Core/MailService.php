@@ -26,9 +26,19 @@ class MailService
         $headers .= "Content-type:text/html;charset=UTF-8" . "\r\n";
         $headers .= "From: $fromName <$fromEmail>" . "\r\n";
 
-        // Since external libraries like PHPMailer via Composer are forbidden,
-        // we use standard mail() configured on cPanel servers or stub it if not available.
-        $success = @mail($to, $subject, $body, $headers);
+        $smtpHost = Setting::get('smtp_host', '');
+        $smtpPort = Setting::get('smtp_port', '587');
+        $smtpUser = Setting::get('smtp_user', '');
+        $smtpPass = Setting::get('smtp_pass', '');
+
+        if (!empty($smtpHost) && !empty($smtpUser)) {
+            // Use custom raw SMTP Client
+            $client = new SmtpClient($smtpHost, $smtpPort, $smtpUser, $smtpPass, $fromEmail, $fromName);
+            $success = $client->send($to, $subject, $body);
+        } else {
+            // Fallback to local server mail()
+            $success = @mail($to, $subject, $body, $headers);
+        }
 
         if ($success) {
             Setting::set('daily_email_count_' . date('Y-m-d'), $dailySentCount + 1, 'Operations');

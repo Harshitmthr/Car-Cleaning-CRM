@@ -8,18 +8,20 @@ use app\Core\Application;
 
 class SystemUpdateController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        // Must be admin to view or process updates
-        $role = Application::$app->session->get('user_role');
-        if ($role !== 'Admin') {
-             return $this->json(['error' => 'Unauthorized'], 403);
+        $this->requireAuth(['Admin']);
+
+        $currentVersion = \app\Models\Setting::get('system_version', '1.0.0');
+
+        if ($request->isPost() || isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+            return $this->json([
+                'current_version' => $currentVersion,
+                'status' => 'ready_for_update'
+            ]);
         }
 
-        return $this->json([
-            'current_version' => '1.0.0', // Ideally fetched from version.json or DB
-            'status' => 'ready_for_update'
-        ]);
+        return $this->render('updates/index', ['currentVersion' => $currentVersion]);
     }
 
     public function upload(Request $request)
@@ -54,13 +56,21 @@ class SystemUpdateController extends Controller
                 Application::$app->logAudit('System Update Uploaded', 'System', null, null, ['file' => basename($destination)]);
 
                 // Process the extraction automatically
-                return $this->processExtraction($destination);
+                $result = $this->processExtraction($destination);
+                if (isset($result['error'])) {
+                     Application::$app->session->setFlash('error', $result['error']);
+                } else {
+                     Application::$app->session->setFlash('success', 'System updated successfully.');
+                }
+                $this->redirect('/system/updates');
             }
 
-            return $this->json(['error' => 'Failed to move uploaded file.'], 500);
+            Application::$app->session->setFlash('error', 'Failed to move uploaded file.');
+            $this->redirect('/system/updates');
         }
 
-        return $this->json(['error' => 'Bad request'], 400);
+        Application::$app->session->setFlash('error', 'Bad request');
+        $this->redirect('/system/updates');
     }
 
     private function processExtraction($zipPath)
@@ -126,13 +136,10 @@ class SystemUpdateController extends Controller
             $this->cleanup($extractPath);
             Application::$app->logAudit('System Update Applied', 'System', null, null, ['file' => basename($zipPath)]);
 
-            return $this->json([
-                'status' => 'success',
-                'message' => 'System successfully updated.'
-            ]);
+            return ['status' => 'success'];
 
         } else {
-            return $this->json(['error' => 'Failed to open the ZIP package.'], 500);
+            return ['error' => 'Failed to open the ZIP package.'];
         }
     }
 
