@@ -69,6 +69,12 @@ class Router
             }
         }
 
+        // Strip out 'index.php' if it was explicitly requested in the URL
+        $path = str_replace('/index.php', '', $path);
+        if ($path === 'index.php') {
+            $path = '';
+        }
+
         // Final normalization to ensure path ALWAYS starts with /
         $path = '/' . trim($path, '/');
 

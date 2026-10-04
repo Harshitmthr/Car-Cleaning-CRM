@@ -122,7 +122,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($missing_extensions)) {
             <div class="alert alert-success">
                 Installation successful! The installer has been locked.
                 <br><br>
-                <a href="index.php">Go to Login</a>
+                <a href="<?php echo BASE_URL ?: './'; ?>/login">Go to Login</a>
             </div>
         <?php else: ?>
             <?php if (!empty($errors)): ?>
