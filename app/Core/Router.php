@@ -52,13 +52,19 @@ class Router
 
     public function getPath()
     {
-        $path = $_SERVER['REQUEST_URI'] ?? '/';
-        $path = parse_url($path, PHP_URL_PATH);
+        // Retrieve URL path relative to the base URL
+        $path = $_GET['url'] ?? '/';
 
-        // Strip out the subdirectory path if it's installed in a subfolder
-        $scriptDir = dirname($_SERVER['SCRIPT_NAME']);
-        if ($scriptDir !== '/' && strpos($path, $scriptDir) === 0) {
-            $path = substr($path, strlen($scriptDir));
+        // Fallback to REQUEST_URI if url param is empty or not set
+        if ($path === '/' && isset($_SERVER['REQUEST_URI'])) {
+            $requestUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+            $scriptDir = dirname($_SERVER['SCRIPT_NAME']);
+
+            if ($scriptDir !== '/' && strpos($requestUri, $scriptDir) === 0) {
+                $path = substr($requestUri, strlen($scriptDir));
+            } else {
+                $path = $requestUri;
+            }
         }
 
         $path = '/' . trim($path, '/');

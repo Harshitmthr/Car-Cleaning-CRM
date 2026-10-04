@@ -18,10 +18,13 @@ spl_autoload_register(function ($class) {
 
 // Determine dynamic base URL
 $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http';
-$host = $_SERVER['HTTP_HOST'];
+if (isset($_SERVER['HTTP_X_FORWARDED_PROTO'])) {
+    $protocol = $_SERVER['HTTP_X_FORWARDED_PROTO'];
+}
+$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
 $scriptName = dirname($_SERVER['SCRIPT_NAME']);
 // Normalize path to not have trailing slash unless it's root
-$scriptName = $scriptName === '/' ? '' : $scriptName;
+$scriptName = ($scriptName === '/' || $scriptName === '\\') ? '' : str_replace('\\', '/', $scriptName);
 $baseUrl = $protocol . '://' . $host . $scriptName;
 
 define('BASE_URL', $baseUrl);
