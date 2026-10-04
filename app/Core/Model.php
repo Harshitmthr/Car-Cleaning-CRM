@@ -2,6 +2,7 @@
 
 namespace app\Core;
 
+#[\AllowDynamicProperties]
 abstract class Model
 {
     abstract public static function tableName(): string;

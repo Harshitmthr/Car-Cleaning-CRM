@@ -15,6 +15,13 @@ class User extends Model
     public $password;
     public $status;
     public $force_password_change;
+    public $aadhaar;
+    public $address;
+    public $emergency_contact;
+    public $joining_date;
+    public $salary;
+    public $photo;
+    public $created_at;
 
     // For related data
     public $role_name;
@@ -27,7 +34,7 @@ class User extends Model
 
     public function attributes(): array
     {
-        return ['role_id', 'name', 'mobile', 'email', 'password', 'status', 'force_password_change'];
+        return ['role_id', 'name', 'mobile', 'email', 'password', 'status', 'force_password_change', 'aadhaar', 'address', 'emergency_contact', 'joining_date', 'salary', 'photo', 'created_at'];
     }
 
     public function loadRoleAndPermissions()

@@ -39,6 +39,12 @@ class DashboardController extends Controller
         $stmt->execute();
         $pendingJobs = $stmt->fetch()['count'] ?? 0;
 
+        // Outstanding Dues (sum of payments where status is pending)
+        $sql = "SELECT SUM(amount) as total FROM payments WHERE status = 'Pending'";
+        $stmt = Application::$app->db->pdo->prepare($sql);
+        $stmt->execute();
+        $outstandingDues = $stmt->fetch()['total'] ?? 0;
+
         // Fetch Recent Jobs (Simplified joined query for dashboard view)
         $sql = "SELECT j.status, j.job_date, c.name as customer_name, c.customer_code,
                        v.registration_number, v.model, u.name as cleaner_name
@@ -55,6 +61,7 @@ class DashboardController extends Controller
             'activeCustomers' => $activeCustomers,
             'todaysJobs' => $todaysJobs,
             'pendingJobs' => $pendingJobs,
+            'outstandingDues' => number_format((float)$outstandingDues, 2),
             'recentJobs' => $recentJobs
         ]);
     }
