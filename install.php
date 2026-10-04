@@ -2,6 +2,10 @@
 // install.php - Basic installation script
 session_start();
 
+if (file_exists(__DIR__ . '/config.php') || file_exists(__DIR__ . '/install.lock')) {
+    die("Installation is already complete. If you need to reinstall, please delete config.php and install.lock.");
+}
+
 $errors = [];
 $success = false;
 
@@ -75,8 +79,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($missing_extensions)) {
 
         file_put_contents(__DIR__ . '/config.php', $config_content);
 
-        // Lock installer
-        rename(__DIR__ . '/install.php', __DIR__ . '/install.php.lock');
+        // Prevent fatal errors when the active script renames itself under some CGI/LiteSpeed configs.
+        // We will lock the installer by writing a lock file instead, and config.php existence is the primary lock anyway.
+        file_put_contents(__DIR__ . '/install.lock', 'Installed on ' . date('Y-m-d H:i:s'));
 
         $success = true;
 

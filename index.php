@@ -40,9 +40,11 @@ if (file_exists(__DIR__ . '/config.php')) {
 } else {
     // If not installed, redirect to installer if it exists
     if (file_exists(__DIR__ . '/install.php')) {
-        // Prevent infinite loop if already on install.php
+        // Prevent infinite loop if already on install.php or being loaded via router
         $currentFile = basename($_SERVER['SCRIPT_FILENAME'] ?? '');
-        if ($currentFile !== 'install.php') {
+        $requestUri = $_SERVER['REQUEST_URI'] ?? '';
+
+        if ($currentFile !== 'install.php' && strpos($requestUri, 'install.php') === false) {
             header('Location: ' . BASE_URL . '/install.php');
             exit;
         }
