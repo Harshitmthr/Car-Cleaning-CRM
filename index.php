@@ -40,8 +40,12 @@ if (file_exists(__DIR__ . '/config.php')) {
 } else {
     // If not installed, redirect to installer if it exists
     if (file_exists(__DIR__ . '/install.php')) {
-        header('Location: ' . BASE_URL . '/install.php');
-        exit;
+        // Prevent infinite loop if already on install.php
+        $currentFile = basename($_SERVER['SCRIPT_FILENAME'] ?? '');
+        if ($currentFile !== 'install.php') {
+            header('Location: ' . BASE_URL . '/install.php');
+            exit;
+        }
     } else {
         die("System not configured and installer not found.");
     }

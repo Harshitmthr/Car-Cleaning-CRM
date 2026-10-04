@@ -1,6 +1,3 @@
-[Sun Oct  4 13:03:37 2026] PHP 8.3.6 Development Server (http://localhost:8000) started
-[Sun Oct  4 13:03:39 2026] [::1]:50582 Accepted
-[Sun Oct  4 13:03:39 2026] [::1]:50582 Closing
-[Sun Oct  4 13:04:44 2026] [::1]:47574 Accepted
-[Sun Oct  4 13:04:44 2026] SQLSTATE[HY000] [2002] No such file or directory
-[Sun Oct  4 13:04:44 2026] [::1]:47574 Closing
+[Sun Oct  4 14:20:26 2026] PHP 8.3.6 Development Server (http://localhost:8000) started
+[Sun Oct  4 14:20:28 2026] [::1]:55006 Accepted
+[Sun Oct  4 14:20:28 2026] [::1]:55006 Closing
