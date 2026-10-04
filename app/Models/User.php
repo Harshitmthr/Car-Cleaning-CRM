@@ -9,6 +9,8 @@ class User extends Model
 {
     public $id;
     public $role_id;
+    public $supervisor_id;
+    public $area_id;
     public $name;
     public $mobile;
     public $email;
@@ -34,7 +36,7 @@ class User extends Model
 
     public function attributes(): array
     {
-        return ['role_id', 'name', 'mobile', 'email', 'password', 'status', 'force_password_change', 'aadhaar', 'address', 'emergency_contact', 'joining_date', 'salary', 'photo', 'created_at'];
+        return ['role_id', 'supervisor_id', 'area_id', 'name', 'mobile', 'email', 'password', 'status', 'force_password_change', 'aadhaar', 'address', 'emergency_contact', 'joining_date', 'salary', 'photo', 'created_at'];
     }
 
     public function loadRoleAndPermissions()

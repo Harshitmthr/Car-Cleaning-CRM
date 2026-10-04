@@ -11,6 +11,7 @@ class Package extends Model
     public $description;
     public $price;
     public $frequency;
+    public $image_url;
     public $features;
     public $created_at;
 
@@ -21,6 +22,6 @@ class Package extends Model
 
     public function attributes(): array
     {
-        return ['name', 'description', 'price', 'frequency', 'features'];
+        return ['name', 'description', 'price', 'frequency', 'image_url', 'features'];
     }
 }

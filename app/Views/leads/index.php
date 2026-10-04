@@ -31,7 +31,7 @@
                             <tr>
                                 <td class="ps-4 py-3 fw-bold text-dark"><?php echo htmlspecialchars($lead->name); ?></td>
                                 <td><?php echo htmlspecialchars($lead->mobile); ?></td>
-                                <td class="text-muted fs-7"><?php echo htmlspecialchars($lead->vehicle_details); ?></td>
+                                <td class="text-muted fs-7"><?php echo htmlspecialchars($lead->vehicle_brand . ' ' . $lead->vehicle_model . ' (' . $lead->vehicle_reg_number . ')'); ?></td>
                                 <td>
                                     <?php
                                         $badge = 'bg-secondary';
@@ -41,6 +41,13 @@
                                     <span class="badge <?php echo $badge; ?> rounded-pill px-3"><?php echo htmlspecialchars($lead->stage); ?></span>
                                 </td>
                                 <td class="text-end pe-4">
+                                    <?php if ($lead->stage !== 'Converted'): ?>
+                                        <form method="POST" action="<?php echo BASE_URL; ?>/leads/convert" class="d-inline">
+                                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">
+                                            <input type="hidden" name="id" value="<?php echo $lead->id; ?>">
+                                            <button type="submit" class="btn btn-sm btn-light text-success me-2" onclick="return confirm('Convert this lead to a customer?')">Convert</button>
+                                        </form>
+                                    <?php endif; ?>
                                     <form method="POST" action="<?php echo BASE_URL; ?>/leads/delete" class="d-inline">
                                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">
                                         <input type="hidden" name="id" value="<?php echo $lead->id; ?>">
@@ -67,18 +74,54 @@
                 </div>
                 <div class="modal-body">
                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">
-                    <div class="mb-3">
-                        <label class="form-label text-muted small fw-bold">Name</label>
-                        <input type="text" name="name" class="form-control" required>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Full Name</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Mobile Number</label>
+                            <input type="text" name="mobile" class="form-control" required>
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label text-muted small fw-bold">Mobile</label>
-                        <input type="text" name="mobile" class="form-control" required>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Email Address</label>
+                            <input type="email" name="email" class="form-control">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Full Address</label>
+                            <input type="text" name="address" class="form-control">
+                        </div>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label text-muted small fw-bold">Vehicle Details</label>
-                        <input type="text" name="vehicle_details" class="form-control" placeholder="e.g. Hyundai Creta">
+
+                    <h6 class="text-uppercase text-muted mt-3 mb-3 fs-7 fw-bold">Vehicle Details</h6>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label text-muted small fw-bold">Brand/Company</label>
+                            <input type="text" name="vehicle_brand" class="form-control" placeholder="e.g. Hyundai">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label text-muted small fw-bold">Model</label>
+                            <input type="text" name="vehicle_model" class="form-control" placeholder="e.g. Creta">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label text-muted small fw-bold">Year</label>
+                            <input type="text" name="vehicle_year" class="form-control" placeholder="e.g. 2022">
+                        </div>
                     </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Color</label>
+                            <input type="text" name="vehicle_color" class="form-control" placeholder="e.g. White">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Registration Number</label>
+                            <input type="text" name="vehicle_reg_number" class="form-control" placeholder="e.g. MH-01-AB-1234">
+                        </div>
+                    </div>
+
+                    <h6 class="text-uppercase text-muted mt-3 mb-3 fs-7 fw-bold">Lead Details</h6>
                     <div class="mb-3">
                         <label class="form-label text-muted small fw-bold">Source</label>
                         <select name="source" class="form-select">

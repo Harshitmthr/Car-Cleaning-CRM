@@ -27,8 +27,8 @@
                     <?php else: ?>
                         <?php foreach ($records as $area): ?>
                             <tr>
-                                <td class="ps-4 py-3 fw-bold text-dark"><?php echo htmlspecialchars($area->name); ?></td>
-                                <td class="text-muted fs-7"><?php echo htmlspecialchars($area->description); ?></td>
+                                <td class="ps-4 py-3 fw-bold text-dark"><?php echo htmlspecialchars($area->name ?? ''); ?></td>
+                                <td class="text-muted fs-7"><?php echo htmlspecialchars($area->description ?? ''); ?></td>
                                 <td class="text-end pe-4">
                                     <form method="POST" action="<?php echo BASE_URL; ?>/locations/delete" class="d-inline">
                                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">

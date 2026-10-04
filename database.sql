@@ -289,3 +289,15 @@ ALTER TABLE `payments` ADD `deleted_at` timestamp NULL DEFAULT NULL;
 ALTER TABLE `jobs` ADD `deleted_at` timestamp NULL DEFAULT NULL;
 ALTER TABLE `expenses` ADD `deleted_at` timestamp NULL DEFAULT NULL;
 ALTER TABLE `complaints` ADD `deleted_at` timestamp NULL DEFAULT NULL;
+ALTER TABLE `leads`
+ADD COLUMN `email` varchar(100) DEFAULT NULL AFTER `mobile`,
+ADD COLUMN `address` text DEFAULT NULL AFTER `email`,
+ADD COLUMN `vehicle_brand` varchar(50) DEFAULT NULL AFTER `area_id`,
+ADD COLUMN `vehicle_model` varchar(50) DEFAULT NULL AFTER `vehicle_brand`,
+ADD COLUMN `vehicle_year` varchar(4) DEFAULT NULL AFTER `vehicle_model`,
+ADD COLUMN `vehicle_color` varchar(20) DEFAULT NULL AFTER `vehicle_year`,
+ADD COLUMN `vehicle_reg_number` varchar(20) DEFAULT NULL AFTER `vehicle_color`;
+ALTER TABLE `users`
+ADD COLUMN `supervisor_id` int(11) DEFAULT NULL AFTER `role_id`,
+ADD COLUMN `area_id` int(11) DEFAULT NULL AFTER `supervisor_id`;
+ALTER TABLE `packages` ADD COLUMN `image_url` varchar(255) DEFAULT NULL AFTER `frequency`;

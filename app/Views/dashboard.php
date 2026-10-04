@@ -77,7 +77,7 @@
                 <h5 class="mb-0 fw-bold">Quick Actions</h5>
             </div>
             <div class="card-body d-flex flex-column gap-3 pt-3">
-                <a href="<?php echo BASE_URL; ?>/customers/create" class="btn btn-light d-flex align-items-center p-3 rounded-3 border">
+                <a href="<?php echo BASE_URL; ?>/customers" class="btn btn-light d-flex align-items-center p-3 rounded-3 border">
                     <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-2 me-3">
                         <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                     </div>
@@ -86,7 +86,7 @@
                         <div class="text-muted fs-7">Add a customer to the CRM</div>
                     </div>
                 </a>
-                <a href="<?php echo BASE_URL; ?>/daily-operations/assign" class="btn btn-light d-flex align-items-center p-3 rounded-3 border">
+                <a href="<?php echo BASE_URL; ?>/daily-operations" class="btn btn-light d-flex align-items-center p-3 rounded-3 border">
                     <div class="bg-success bg-opacity-10 text-success rounded-circle p-2 me-3">
                         <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
                     </div>
@@ -95,7 +95,7 @@
                         <div class="text-muted fs-7">Allocate daily cleanings</div>
                     </div>
                 </a>
-                <a href="<?php echo BASE_URL; ?>/payments/create" class="btn btn-light d-flex align-items-center p-3 rounded-3 border">
+                <a href="<?php echo BASE_URL; ?>/payments" class="btn btn-light d-flex align-items-center p-3 rounded-3 border">
                     <div class="bg-warning bg-opacity-10 text-warning rounded-circle p-2 me-3">
                         <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
                     </div>

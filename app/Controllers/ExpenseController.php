@@ -23,7 +23,7 @@ class ExpenseController extends CrudController
         return ['Admin', 'Manager'];
     }
 
-    protected function beforeCreate($record, $data): bool
+    protected function beforeCreate($record, &$data): bool
     {
         // Auto-assign the creator ID from session
         $record->created_by = Application::$app->session->get('user_id');

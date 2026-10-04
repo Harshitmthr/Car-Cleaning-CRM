@@ -19,6 +19,10 @@ Application::$app->router->post('/customers', [CustomerController::class, 'creat
 Application::$app->router->get('/api/jobs/daily', [JobController::class, 'dailyAssignment']);
 Application::$app->router->post('/api/jobs/status', [JobController::class, 'updateStatus']);
 
+Application::$app->router->get('/daily-operations', [JobController::class, 'index']);
+Application::$app->router->post('/daily-operations/assign', [JobController::class, 'assign']);
+Application::$app->router->post('/daily-operations/delete', [JobController::class, 'delete']);
+
 Application::$app->router->post('/api/attendance/check-in', [AttendanceController::class, 'checkIn']);
 
 use app\Controllers\WebhookController;
@@ -61,6 +65,7 @@ Application::$app->router->get('/leads', [LeadController::class, 'index']);
 Application::$app->router->post('/leads', [LeadController::class, 'create']);
 Application::$app->router->get('/leads/view', [LeadController::class, 'view']);
 Application::$app->router->post('/leads/delete', [LeadController::class, 'delete']);
+Application::$app->router->post('/leads/convert', [LeadController::class, 'convert']);
 
 // Forced Password Change
 Application::$app->router->get('/change-password', [AuthController::class, 'changePassword']);
@@ -68,12 +73,16 @@ Application::$app->router->post('/change-password', [AuthController::class, 'cha
 
 use app\Controllers\CustomerPortalController;
 use app\Controllers\CleanerController;
+use app\Controllers\SupervisorController;
 
 // Customer Portal
 Application::$app->router->get('/portal', [CustomerPortalController::class, 'dashboard']);
 
 // Cleaner Dashboard
 Application::$app->router->get('/cleaner/dashboard', [CleanerController::class, 'dashboard']);
+
+// Supervisor Area
+Application::$app->router->get('/supervisor/dashboard', [SupervisorController::class, 'dashboard']);
 
 use app\Controllers\NotificationController;
 use app\Controllers\ComplaintController;

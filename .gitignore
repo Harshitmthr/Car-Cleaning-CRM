@@ -1,1 +1,3 @@
-lib/web-push/vendor/
+build_update/
+php_output.log
+.gitignore

@@ -69,17 +69,47 @@
                 </div>
                 <div class="modal-body">
                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">
-                    <div class="mb-3">
-                        <label class="form-label text-muted small fw-bold">Full Name</label>
-                        <input type="text" name="name" class="form-control" required>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Full Name</label>
+                            <input type="text" name="name" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Mobile</label>
+                            <input type="text" name="mobile" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">WhatsApp</label>
+                            <input type="text" name="whatsapp" class="form-control">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Email (Optional)</label>
+                            <input type="email" name="email" class="form-control">
+                        </div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label text-muted small fw-bold">Mobile</label>
-                        <input type="text" name="mobile" class="form-control" required>
+                        <label class="form-label text-muted small fw-bold">Address</label>
+                        <textarea name="address" class="form-control" rows="2"></textarea>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label text-muted small fw-bold">Email (Optional)</label>
-                        <input type="email" name="email" class="form-control">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Landmark</label>
+                            <input type="text" name="landmark" class="form-control">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Area</label>
+                            <select name="area_id" class="form-select">
+                                <option value="">Select Area</option>
+                                <?php
+                                    $areas = \app\Models\Location::findAll();
+                                    foreach ($areas as $area):
+                                ?>
+                                    <option value="<?php echo $area->id; ?>"><?php echo htmlspecialchars($area->name); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
                     </div>
                 </div>
                 <div class="modal-footer border-top-0 pt-0">

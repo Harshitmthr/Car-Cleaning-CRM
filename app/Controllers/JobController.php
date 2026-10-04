@@ -9,6 +9,65 @@ use app\Core\Application;
 
 class JobController extends Controller
 {
+    public function index(Request $request)
+    {
+        $this->requireAuth(['Admin', 'Manager', 'Supervisor']);
+
+        $today = date('Y-m-d');
+
+        $sql = "SELECT j.*, c.name as customer_name, c.customer_code, v.registration_number, v.model, u.name as cleaner_name
+                FROM jobs j
+                JOIN customers c ON j.customer_id = c.id
+                JOIN vehicles v ON j.vehicle_id = v.id
+                JOIN users u ON j.cleaner_id = u.id
+                ORDER BY j.job_date DESC LIMIT 100";
+
+        $stmt = Application::$app->db->pdo->prepare($sql);
+        $stmt->execute();
+        $jobs = $stmt->fetchAll();
+
+        return $this->render('operations/index', ['jobs' => $jobs]);
+    }
+
+    public function assign(Request $request)
+    {
+        $this->requireAuth(['Admin', 'Manager']);
+
+        if ($request->isPost()) {
+            $data = $request->getBody();
+
+            $job = new Job();
+            $job->customer_id = $data['customer_id'];
+            $job->vehicle_id = $data['vehicle_id'];
+            $job->cleaner_id = $data['cleaner_id'];
+            $job->job_date = $data['job_date'] ?? date('Y-m-d');
+            $job->expected_departure_time = $data['expected_departure_time'] ?? null;
+            $job->status = 'Pending';
+
+            if ($job->save()) {
+                Application::$app->session->setFlash('success', 'Job assigned successfully.');
+            } else {
+                Application::$app->session->setFlash('error', 'Failed to assign job.');
+            }
+
+            $this->redirect('/daily-operations');
+        }
+    }
+
+    public function delete(Request $request)
+    {
+        $this->requireAuth(['Admin', 'Manager']);
+        if ($request->isPost()) {
+            $data = $request->getBody();
+            if (isset($data['id'])) {
+                $stmt = Job::prepare("DELETE FROM jobs WHERE id = :id");
+                $stmt->execute([':id' => $data['id']]);
+                Application::$app->session->setFlash('success', 'Job deleted successfully.');
+            }
+            $this->redirect('/daily-operations');
+        }
+    }
+
     public function dailyAssignment(Request $request)
     {
         // For cleaner dashboard: daily morning assignment

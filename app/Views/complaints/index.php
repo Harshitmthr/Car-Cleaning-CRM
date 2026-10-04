@@ -18,8 +18,13 @@
                 <div class="modal-body">
                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">
                     <div class="mb-3">
-                        <label class="form-label text-muted small fw-bold">Customer ID</label>
-                        <input type="number" name="customer_id" class="form-control" required>
+                        <label class="form-label text-muted small fw-bold">Customer</label>
+                        <select name="customer_id" class="form-select" required>
+                            <option value="">Select Customer</option>
+                            <?php foreach (\app\Models\Customer::findAll(['status' => 'Active']) as $customer): ?>
+                                <option value="<?php echo $customer->id; ?>"><?php echo htmlspecialchars($customer->name . ' (' . $customer->customer_code . ')'); ?></option>
+                            <?php endforeach; ?>
+                        </select>
                     </div>
                     <div class="mb-3">
                         <label class="form-label text-muted small fw-bold">Description</label>

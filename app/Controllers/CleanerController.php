@@ -7,6 +7,7 @@ use app\Core\Request;
 use app\Core\Application;
 use app\Models\Job;
 use app\Models\User;
+use app\Models\Setting;
 
 class CleanerController extends Controller
 {
@@ -38,11 +39,16 @@ class CleanerController extends Controller
         // Server time injected for reliable JS countdown offset
         $serverTime = time();
 
+        $paymentQr = Setting::get('payment_qr');
+        $enablePayment = Setting::get('enable_cleaner_payment', '0');
+
         return $this->render('cleaner/dashboard', [
             'cleaner' => $cleaner,
             'jobs' => $jobs,
             'serverTime' => $serverTime,
-            'layout' => 'main' // Could be specific cleaner layout
+            'paymentQr' => $paymentQr,
+            'enablePayment' => $enablePayment,
+            'layout' => 'cleaner' // Native app feel for cleaner
         ]);
     }
 }

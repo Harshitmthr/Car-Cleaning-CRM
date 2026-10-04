@@ -52,13 +52,21 @@ class CustomerPortalController extends Controller
         $stmt->execute([':cid' => $customerId]);
         $complaints = $stmt->fetchAll();
 
+        // Calculate outstanding dues (mock implementation for now based on some arbitrary logic or actual dues calculation if exists)
+        // Here we just fetch outstanding dues logic from jobs or packages. For simple mocked logic:
+        $outstandingDues = 0; // Replace with actual outstanding calculation later
+
+        $paymentQr = \app\Models\Setting::get('payment_qr');
+
         // Render customer dashboard
         return $this->render('portal/dashboard', [
             'customer' => $customer,
             'vehicles' => $vehicles,
             'payments' => $payments,
             'packages' => $packages,
-            'complaints' => $complaints
+            'complaints' => $complaints,
+            'outstandingDues' => $outstandingDues,
+            'paymentQr' => $paymentQr
         ]);
     }
 

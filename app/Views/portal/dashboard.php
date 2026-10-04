@@ -89,10 +89,85 @@
     <div class="col-md-6 col-lg-4">
         <div class="card shadow-sm border-0 rounded-4 h-100 bg-primary text-white">
             <div class="card-body d-flex flex-column justify-content-center align-items-center text-center p-5">
-                <h6 class="text-white-50 text-uppercase tracking-wide fw-bold mb-2">Account Balance</h6>
-                <h1 class="display-4 fw-bold mb-4">₹0.00</h1>
-                <button class="btn btn-light w-100 fw-bold">Pay Now</button>
-                <p class="mt-3 fs-7 text-white-50">No pending dues.</p>
+                <h6 class="text-white-50 text-uppercase tracking-wide fw-bold mb-2">Outstanding Dues</h6>
+                <h1 class="display-4 fw-bold mb-4">₹<?php echo number_format($outstandingDues ?? 0, 2); ?></h1>
+
+                <?php if (($outstandingDues ?? 0) > 0): ?>
+                    <button class="btn btn-light w-100 fw-bold text-primary mb-2" data-bs-toggle="modal" data-bs-target="#payNowModal">Pay Now</button>
+                    <p class="mt-1 fs-7 text-white-50">Please clear your pending dues.</p>
+                <?php else: ?>
+                    <button class="btn btn-light w-100 fw-bold text-primary mb-2" data-bs-toggle="modal" data-bs-target="#payNowModal">Make Advance Payment</button>
+                    <p class="mt-1 fs-7 text-white-50">No pending dues.</p>
+                <?php endif; ?>
+
+                <?php if (isset($paymentQr) && $paymentQr): ?>
+                    <button class="btn btn-outline-light w-100 btn-sm mt-2" data-bs-toggle="modal" data-bs-target="#qrModal">
+                        <i class="bi bi-qr-code"></i> Show Company QR Code
+                    </button>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pay Now / Record Payment Modal -->
+<div class="modal fade" id="payNowModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form method="POST" action="<?php echo BASE_URL; ?>/payments/create">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold">Make a Payment</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">
+                    <input type="hidden" name="customer_id" value="<?php echo htmlspecialchars($customer->id); ?>">
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Amount (₹)</label>
+                        <input type="number" step="0.01" name="amount" class="form-control" value="<?php echo ($outstandingDues > 0) ? $outstandingDues : ''; ?>" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Payment Method</label>
+                        <select class="form-select" name="payment_method" required>
+                            <option value="Online">Online Gateway (Razorpay/Cashfree)</option>
+                            <option value="QR">Scan QR & Upload UTR</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Transaction / UTR No.</label>
+                        <input type="text" name="internal_txn_id" class="form-control" placeholder="Required if paid via QR">
+                    </div>
+
+                    <input type="hidden" name="status" value="Processing">
+                    <input type="hidden" name="date" value="<?php echo date('Y-m-d'); ?>">
+                </div>
+                <div class="modal-footer border-top-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Submit Payment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- QR Code Modal -->
+<div class="modal fade" id="qrModal" tabindex="-1" aria-labelledby="qrModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0">
+                <h5 class="modal-title" id="qrModalLabel">Scan to Pay</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center pb-4">
+                <?php if (isset($paymentQr) && $paymentQr): ?>
+                    <img src="<?php echo BASE_URL . '/' . htmlspecialchars($paymentQr); ?>" alt="Payment QR" class="img-fluid rounded shadow-sm" style="max-height: 400px;">
+                    <p class="text-muted mt-3 mb-0">After paying, click "Make Advance Payment" / "Pay Now" and enter your UTR number.</p>
+                <?php else: ?>
+                    <p class="text-muted">No QR code configured.</p>
+                <?php endif; ?>
             </div>
         </div>
     </div>

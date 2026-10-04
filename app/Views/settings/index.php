@@ -3,7 +3,7 @@
     <p class="text-muted">Configure application parameters, branding, and integrations.</p>
 </div>
 
-<form method="POST" action="<?php echo BASE_URL; ?>/settings">
+<form method="POST" action="<?php echo BASE_URL; ?>/settings" enctype="multipart/form-data">
     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">
 
     <div class="row g-4">
@@ -25,6 +25,24 @@
                     <div class="mb-3">
                         <label class="form-label text-muted small fw-bold">Timezone</label>
                         <input type="text" name="timezone" class="form-control" value="<?php echo htmlspecialchars($settings['timezone'] ?? 'Asia/Kolkata'); ?>">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Primary Brand Color (Hex)</label>
+                        <input type="color" name="primary_color" class="form-control form-control-color" value="<?php echo htmlspecialchars($settings['primary_color'] ?? '#0066cc'); ?>">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Company Address</label>
+                        <textarea name="company_address" class="form-control" rows="2"><?php echo htmlspecialchars($settings['company_address'] ?? ''); ?></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Contact Phone</label>
+                            <input type="text" name="contact_phone" class="form-control" value="<?php echo htmlspecialchars($settings['contact_phone'] ?? ''); ?>">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">WhatsApp Number</label>
+                            <input type="text" name="contact_whatsapp" class="form-control" value="<?php echo htmlspecialchars($settings['contact_whatsapp'] ?? ''); ?>">
+                        </div>
                     </div>
                 </div>
             </div>
@@ -55,6 +73,33 @@
                         <label class="form-label text-muted small fw-bold">SMTP Password</label>
                         <!-- Don't echo the real password back into the form field for security -->
                         <input type="password" name="smtp_pass" class="form-control" placeholder="Leave blank to keep unchanged">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Branding & QR -->
+        <div class="col-md-12">
+            <div class="card shadow-sm border-0 rounded-4 h-100">
+                <div class="card-header bg-white border-0 pt-4 pb-0">
+                    <h5 class="fw-bold mb-0">Branding & Payment Assets</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">App Logo</label>
+                            <input type="file" name="app_logo" class="form-control" accept="image/*">
+                            <?php if (!empty($settings['app_logo'])): ?>
+                                <div class="mt-2"><img src="<?php echo BASE_URL . '/' . htmlspecialchars($settings['app_logo']); ?>" height="50" alt="Logo"></div>
+                            <?php endif; ?>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Payment Collection QR Code</label>
+                            <input type="file" name="payment_qr" class="form-control" accept="image/*">
+                            <?php if (!empty($settings['payment_qr'])): ?>
+                                <div class="mt-2"><img src="<?php echo BASE_URL . '/' . htmlspecialchars($settings['payment_qr']); ?>" height="100" alt="QR Code"></div>
+                            <?php endif; ?>
+                        </div>
                     </div>
                 </div>
             </div>
