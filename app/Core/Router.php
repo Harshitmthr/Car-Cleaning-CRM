@@ -52,8 +52,15 @@ class Router
 
     public function getPath()
     {
-        // Retrieve URL path relative to the base URL
-        $path = $_GET['url'] ?? '/';
+        $path = $_SERVER['REQUEST_URI'] ?? '/';
+        $path = parse_url($path, PHP_URL_PATH);
+
+        // Strip out the subdirectory path if it's installed in a subfolder
+        $scriptDir = dirname($_SERVER['SCRIPT_NAME']);
+        if ($scriptDir !== '/' && strpos($path, $scriptDir) === 0) {
+            $path = substr($path, strlen($scriptDir));
+        }
+
         $path = '/' . trim($path, '/');
 
         // Remove trailing slash except for root
