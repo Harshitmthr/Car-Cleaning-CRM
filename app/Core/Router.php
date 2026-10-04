@@ -52,21 +52,18 @@ class Router
 
     public function getPath()
     {
-        // Retrieve URL path relative to the base URL
-        $path = $_GET['url'] ?? '';
+        // Use REQUEST_URI minus the script directory to natively support subfolder deployments on shared hosts.
+        // $_GET['url'] is flaky on Hostinger subfolders as it sometimes captures the subfolder name itself.
+        $requestUri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+        $scriptDir = dirname($_SERVER['SCRIPT_NAME']);
 
-        // Fallback to REQUEST_URI if url param is empty or not set
-        if (empty($path) && isset($_SERVER['REQUEST_URI'])) {
-            $requestUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-            $scriptDir = dirname($_SERVER['SCRIPT_NAME']);
-            // Normalize path separators just in case (Windows servers)
-            $scriptDir = str_replace('\\', '/', $scriptDir);
+        // Normalize path separators just in case (Windows servers)
+        $scriptDir = str_replace('\\', '/', $scriptDir);
 
-            if ($scriptDir !== '/' && strpos($requestUri, $scriptDir) === 0) {
-                $path = substr($requestUri, strlen($scriptDir));
-            } else {
-                $path = $requestUri;
-            }
+        if ($scriptDir !== '/' && strpos($requestUri, $scriptDir) === 0) {
+            $path = substr($requestUri, strlen($scriptDir));
+        } else {
+            $path = $requestUri;
         }
 
         // Strip out 'index.php' if it was explicitly requested in the URL
