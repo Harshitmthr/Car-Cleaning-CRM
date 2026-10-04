@@ -53,12 +53,14 @@ class Router
     public function getPath()
     {
         // Retrieve URL path relative to the base URL
-        $path = $_GET['url'] ?? '/';
+        $path = $_GET['url'] ?? '';
 
         // Fallback to REQUEST_URI if url param is empty or not set
-        if ($path === '/' && isset($_SERVER['REQUEST_URI'])) {
+        if (empty($path) && isset($_SERVER['REQUEST_URI'])) {
             $requestUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
             $scriptDir = dirname($_SERVER['SCRIPT_NAME']);
+            // Normalize path separators just in case (Windows servers)
+            $scriptDir = str_replace('\\', '/', $scriptDir);
 
             if ($scriptDir !== '/' && strpos($requestUri, $scriptDir) === 0) {
                 $path = substr($requestUri, strlen($scriptDir));
@@ -67,12 +69,8 @@ class Router
             }
         }
 
+        // Final normalization to ensure path ALWAYS starts with /
         $path = '/' . trim($path, '/');
-
-        // Remove trailing slash except for root
-        if ($path !== '/') {
-             $path = rtrim($path, '/');
-        }
 
         return $path;
     }
