@@ -36,23 +36,64 @@ class CustomerController extends Controller
 
             // Basic validation
             if (empty($data['name']) || empty($data['mobile'])) {
+                if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                     \app\Core\Application::$app->session->setFlash('error', 'Name and mobile are required');
+                     $this->redirect('/customers');
+                }
                 return $this->json(['status' => 'error', 'message' => 'Name and mobile are required'], 400);
             }
 
             // Check duplicate mobile
             $existing = Customer::findOne(['mobile' => $data['mobile']]);
             if ($existing) {
+                if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                     \app\Core\Application::$app->session->setFlash('error', 'This mobile number is already attached to an account.');
+                     $this->redirect('/customers');
+                }
                 return $this->json(['status' => 'error', 'message' => 'This mobile number is already attached to an account.'], 400);
+            }
+
+            // Check duplicate email if provided
+            if (!empty($data['email'])) {
+                $existingEmail = Customer::findOne(['email' => $data['email']]);
+                if ($existingEmail) {
+                    if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                         \app\Core\Application::$app->session->setFlash('error', 'User already exists with this email address.');
+                         $this->redirect('/customers');
+                    }
+                    return $this->json(['status' => 'error', 'message' => 'User already exists with this email address.'], 400);
+                }
             }
 
             $customer = new Customer();
             $customer->loadData($data);
             $customer->customer_code = 'CUST-' . strtoupper(substr(uniqid(), -5));
-            // Default password could be generated or sent via OTP
-            $customer->password = password_hash($data['mobile'], PASSWORD_DEFAULT);
+            // Custom password if provided, else generated/mobile
+            $password = !empty($data['password']) ? $data['password'] : $data['mobile'];
+            $customer->password = password_hash($password, PASSWORD_DEFAULT);
             $customer->join_date = date('Y-m-d');
 
             if ($customer->save()) {
+                // Now save vehicle if provided
+                if (!empty($data['vehicle_reg'])) {
+                    $vehicleData = [
+                        'customer_id' => \app\Core\Application::$app->db->lastInsertId(),
+                        'vehicle_type' => $data['vehicle_type'] ?? '',
+                        'brand' => $data['vehicle_brand'] ?? '',
+                        'model' => $data['vehicle_model'] ?? '',
+                        'registration_number' => $data['vehicle_reg'] ?? '',
+                        'status' => 'Active'
+                    ];
+
+                    try {
+                        $sql = "INSERT INTO vehicles (customer_id, type, brand, model, registration_number, status) VALUES (:customer_id, :vehicle_type, :brand, :model, :registration_number, :status)";
+                        $stmt = \app\Models\Vehicle::prepare($sql);
+                        $stmt->execute($vehicleData);
+                    } catch (\Exception $e) {
+                        error_log("Failed to save vehicle during customer creation: " . $e->getMessage());
+                    }
+                }
+
                 \app\Core\Application::$app->logAudit('Created', 'Customer', null, null, $data);
 
                 if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
@@ -70,6 +111,77 @@ class CustomerController extends Controller
         }
 
         return $this->render('customers/index');
+    }
+
+    public function update(Request $request)
+    {
+        $this->requireAuth(['Admin', 'Manager']);
+
+        if ($request->isPost()) {
+            $data = $request->getBody();
+            $id = $data['id'] ?? null;
+            if (!$id) {
+                if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                    \app\Core\Application::$app->session->setFlash('error', 'ID is required.');
+                    $this->redirect('/customers');
+                }
+                return $this->json(['status' => 'error', 'message' => 'ID is required'], 400);
+            }
+
+            $customer = Customer::findOne(['id' => $id]);
+            if (!$customer) {
+                if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                    \app\Core\Application::$app->session->setFlash('error', 'Customer not found.');
+                    $this->redirect('/customers');
+                }
+                return $this->json(['status' => 'error', 'message' => 'Customer not found'], 404);
+            }
+
+            // Check duplicate mobile
+            $existing = Customer::findOne(['mobile' => $data['mobile']]);
+            if ($existing && $existing->id != $id) {
+                if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                     \app\Core\Application::$app->session->setFlash('error', 'This mobile number is already attached to an account.');
+                     $this->redirect('/customers');
+                }
+                return $this->json(['status' => 'error', 'message' => 'This mobile number is already attached to an account.'], 400);
+            }
+
+            // Check duplicate email if provided
+            if (!empty($data['email'])) {
+                $existingEmail = Customer::findOne(['email' => $data['email']]);
+                if ($existingEmail && $existingEmail->id != $id) {
+                    if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                         \app\Core\Application::$app->session->setFlash('error', 'User already exists with this email address.');
+                         $this->redirect('/customers');
+                    }
+                    return $this->json(['status' => 'error', 'message' => 'User already exists with this email address.'], 400);
+                }
+            }
+
+            $customer->loadData($data);
+
+            // Password update if provided
+            if (!empty($data['password'])) {
+                $customer->password = password_hash($data['password'], PASSWORD_DEFAULT);
+            }
+
+            if ($customer->update()) {
+                \app\Core\Application::$app->logAudit('Updated', 'Customer', $id, null, $data);
+
+                if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                     \app\Core\Application::$app->session->setFlash('success', 'Customer updated successfully.');
+                     $this->redirect('/customers');
+                }
+                return $this->json(['status' => 'success', 'message' => 'Customer updated successfully']);
+            }
+
+            if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                 \app\Core\Application::$app->session->setFlash('error', 'Failed to update customer.');
+                 $this->redirect('/customers');
+            }
+            return $this->json(['status' => 'error', 'message' => 'Failed to update customer'], 500);
+        }
     }
 
     public function assignPackage(Request $request)

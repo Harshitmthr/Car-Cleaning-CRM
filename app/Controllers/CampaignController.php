@@ -47,14 +47,29 @@ class CampaignController extends CrudController
 
                 $sentCount = 0;
 
-                // Simple simulated dispatch routing based on Audience
+                // Advanced dispatch routing based on Audience
+                $recipients = [];
+
                 if ($campaign->audience === 'All Customers') {
-                    $customers = \app\Models\Customer::findAll();
-                    foreach ($customers as $c) {
-                        if ($c->email) {
-                            if (\app\Core\MailService::send($c->email, $campaign->subject, $campaign->body)) {
-                                $sentCount++;
-                            }
+                    $recipients = \app\Models\Customer::findAll();
+                } elseif ($campaign->audience === 'Active Customers') {
+                    $recipients = \app\Models\Customer::findAll(['status' => 'Active']);
+                } elseif ($campaign->audience === 'Specific Area' || $campaign->audience === 'Specific Location') {
+                    $recipients = \app\Models\Customer::findAll(['area_id' => $campaign->filter_id]);
+                } elseif ($campaign->audience === 'All Staff') {
+                    $recipients = \app\Models\User::findAll();
+                } elseif ($campaign->audience === 'Cleaners') {
+                    $recipients = \app\Models\User::findAll(['role_id' => 4]); // 4 is cleaner
+                } elseif ($campaign->audience === 'Specific Supervisor') {
+                    $recipients = \app\Models\User::findAll(['supervisor_id' => $campaign->filter_id]);
+                }
+
+                foreach ($recipients as $recipient) {
+                    if (!empty($recipient->email)) {
+                        // In a real app, you would send HTML email here
+                        // MailService::sendHtml(...)
+                        if (\app\Core\MailService::send($recipient->email, $campaign->subject, $campaign->body)) {
+                            $sentCount++;
                         }
                     }
                 }

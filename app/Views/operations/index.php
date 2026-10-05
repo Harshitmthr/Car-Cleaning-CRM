@@ -46,7 +46,15 @@
                                         if ($job['status'] === 'Completed') $badge = 'bg-success';
                                         if ($job['status'] === 'In Progress') $badge = 'bg-warning text-dark';
                                     ?>
-                                    <span class="badge <?php echo $badge; ?> rounded-pill px-3"><?php echo htmlspecialchars($job['status']); ?></span>
+                                    <span class="badge <?php echo $badge; ?> rounded-pill px-3 mb-1 d-inline-block"><?php echo htmlspecialchars($job['status']); ?></span>
+
+                                    <?php if (!empty($job['proof_image'])): ?>
+                                        <div class="mt-1">
+                                            <button type="button" class="btn btn-sm btn-outline-primary fs-8 py-0 px-2" onclick="window.open('<?php echo BASE_URL . '/' . htmlspecialchars($job['proof_image']); ?>', '_blank')">
+                                                <i class="bi bi-image"></i> View Proof
+                                            </button>
+                                        </div>
+                                    <?php endif; ?>
                                 </td>
                                 <td class="text-end pe-4">
                                     <form method="POST" action="<?php echo BASE_URL; ?>/daily-operations/delete" class="d-inline">

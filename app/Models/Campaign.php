@@ -20,8 +20,10 @@ class Campaign extends Model
         return 'campaigns';
     }
 
+    public $filter_id;
+
     public function attributes(): array
     {
-        return ['subject', 'body', 'audience', 'status', 'sent_count', 'created_by'];
+        return ['subject', 'body', 'audience', 'filter_id', 'status', 'sent_count', 'created_by'];
     }
 }

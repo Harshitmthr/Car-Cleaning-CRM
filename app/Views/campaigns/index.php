@@ -25,15 +25,26 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label text-muted small fw-bold">Target Audience</label>
-                        <select name="audience" class="form-select" required>
+                        <select name="audience" class="form-select" id="audienceSelect" required>
                             <option value="All Customers">All Customers</option>
                             <option value="Active Customers">Active Customers</option>
+                            <option value="Specific Area">Customers by Area</option>
+                            <option value="Specific Location">Customers by Location</option>
                             <option value="All Staff">All Staff</option>
                             <option value="Cleaners">Cleaners Only</option>
+                            <option value="Specific Supervisor">Cleaners under Supervisor</option>
                         </select>
                     </div>
+
+                    <div class="mb-3" id="dynamicFilterDiv" style="display: none;">
+                        <label class="form-label text-muted small fw-bold" id="dynamicFilterLabel">Filter Options</label>
+                        <select name="filter_id" id="dynamicFilterSelect" class="form-select">
+                            <option value="">Select option...</option>
+                        </select>
+                    </div>
+
                     <div class="mb-3">
-                        <label class="form-label text-muted small fw-bold">Message Body</label>
+                        <label class="form-label text-muted small fw-bold">Message Body (HTML Allowed)</label>
                         <textarea name="body" class="form-control" rows="5" required></textarea>
                     </div>
                 </div>
@@ -45,6 +56,49 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const audienceSelect = document.getElementById('audienceSelect');
+    const dynamicFilterDiv = document.getElementById('dynamicFilterDiv');
+    const dynamicFilterLabel = document.getElementById('dynamicFilterLabel');
+    const dynamicFilterSelect = document.getElementById('dynamicFilterSelect');
+
+    // Server-side data for filters passed directly into JS
+    const areas = <?php echo json_encode(\app\Models\Location::findAll()); ?>;
+    const supervisors = <?php echo json_encode(\app\Models\User::findAll(['role_id' => 3])); ?>;
+
+    audienceSelect.addEventListener('change', function() {
+        const value = this.value;
+        dynamicFilterSelect.innerHTML = '<option value="">Select option...</option>';
+
+        if (value === 'Specific Area' || value === 'Specific Location') {
+            dynamicFilterLabel.textContent = 'Select Area/Location';
+            areas.forEach(area => {
+                const option = document.createElement('option');
+                option.value = area.id;
+                option.textContent = area.name;
+                dynamicFilterSelect.appendChild(option);
+            });
+            dynamicFilterDiv.style.display = 'block';
+            dynamicFilterSelect.required = true;
+        } else if (value === 'Specific Supervisor') {
+            dynamicFilterLabel.textContent = 'Select Supervisor';
+            supervisors.forEach(supervisor => {
+                const option = document.createElement('option');
+                option.value = supervisor.id;
+                option.textContent = supervisor.name;
+                dynamicFilterSelect.appendChild(option);
+            });
+            dynamicFilterDiv.style.display = 'block';
+            dynamicFilterSelect.required = true;
+        } else {
+            dynamicFilterDiv.style.display = 'none';
+            dynamicFilterSelect.required = false;
+        }
+    });
+});
+</script>
 
 <div class="card shadow-sm border-0 rounded-4 mb-4">
     <div class="card-body p-0">

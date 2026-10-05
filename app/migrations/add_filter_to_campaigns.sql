@@ -1,0 +1,1 @@
+ALTER TABLE campaigns ADD COLUMN filter_id INT NULL DEFAULT NULL AFTER audience;

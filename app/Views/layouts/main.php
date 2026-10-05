@@ -31,6 +31,7 @@
     </header>
 
     <div class="d-flex">
+        <?php $currentUserRole = \app\Core\Application::$app->session->get('user_role'); ?>
         <!-- Sidebar Drawer -->
         <nav id="sidebarMenu" class="sidebar bg-white shadow-sm flex-column p-3">
             <h6 class="text-uppercase text-muted mb-3 fs-7 fw-bold" style="letter-spacing: 0.5px;">Main Menu</h6>
@@ -41,24 +42,28 @@
                         Dashboard
                     </a>
                 </li>
+                <?php if (in_array($currentUserRole, ['Admin', 'Manager'])): ?>
                 <li class="nav-item">
                     <a href="<?php echo BASE_URL; ?>/leads" class="nav-link <?php echo strpos($_SERVER['REQUEST_URI'], '/leads') !== false ? 'active' : ''; ?>">
                         <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" class="me-2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
                         Leads CRM
                     </a>
                 </li>
+                <?php endif; ?>
                 <li class="nav-item">
                     <a href="<?php echo BASE_URL; ?>/customers" class="nav-link <?php echo strpos($_SERVER['REQUEST_URI'], '/customers') !== false ? 'active' : ''; ?>">
                         <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" class="me-2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                         Customers
                     </a>
                 </li>
+                <?php if (in_array($currentUserRole, ['Admin', 'Manager'])): ?>
                 <li class="nav-item">
                     <a href="<?php echo BASE_URL; ?>/staff" class="nav-link <?php echo strpos($_SERVER['REQUEST_URI'], '/staff') !== false ? 'active' : ''; ?>">
                         <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" class="me-2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><polyline points="17 11 19 13 23 9"></polyline></svg>
                         Staff Management
                     </a>
                 </li>
+                <?php endif; ?>
                 <li class="nav-item">
                     <a href="<?php echo BASE_URL; ?>/daily-operations" class="nav-link <?php echo strpos($_SERVER['REQUEST_URI'], '/daily-operations') !== false ? 'active' : ''; ?>">
                         <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" class="me-2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
@@ -66,6 +71,14 @@
                     </a>
                 </li>
 
+                <li class="nav-item">
+                    <a href="<?php echo BASE_URL; ?>/attendance" class="nav-link <?php echo strpos($_SERVER['REQUEST_URI'], '/attendance') !== false ? 'active' : ''; ?>">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" class="me-2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        Attendance Logs
+                    </a>
+                </li>
+
+                <?php if (in_array($currentUserRole, ['Admin', 'Manager'])): ?>
                 <h6 class="text-uppercase text-muted mb-2 mt-4 fs-7 fw-bold" style="letter-spacing: 0.5px;">Setup & Config</h6>
                 <li class="nav-item">
                     <a href="<?php echo BASE_URL; ?>/locations" class="nav-link <?php echo strpos($_SERVER['REQUEST_URI'], '/locations') !== false ? 'active' : ''; ?>">
@@ -93,6 +106,7 @@
                         Expenses
                     </a>
                 </li>
+                <?php endif; ?>
 
                 <h6 class="text-uppercase text-muted mb-2 mt-4 fs-7 fw-bold" style="letter-spacing: 0.5px;">Communication</h6>
                 <li class="nav-item">
@@ -101,7 +115,16 @@
                         Complaints
                     </a>
                 </li>
+                <?php if (in_array($currentUserRole, ['Admin', 'Manager'])): ?>
+                <li class="nav-item">
+                    <a href="<?php echo BASE_URL; ?>/campaigns" class="nav-link <?php echo strpos($_SERVER['REQUEST_URI'], '/campaigns') !== false ? 'active' : ''; ?>">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" class="me-2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>
+                        Campaigns
+                    </a>
+                </li>
+                <?php endif; ?>
 
+                <?php if ($currentUserRole === 'Admin'): ?>
                 <h6 class="text-uppercase text-muted mb-2 mt-4 fs-7 fw-bold" style="letter-spacing: 0.5px;">System</h6>
                 <li class="nav-item">
                     <a href="<?php echo BASE_URL; ?>/settings" class="nav-link <?php echo strpos($_SERVER['REQUEST_URI'], '/settings') !== false ? 'active' : ''; ?>">
@@ -109,6 +132,7 @@
                         Settings
                     </a>
                 </li>
+                <?php endif; ?>
 
                 <li class="nav-item mt-2 pt-2 border-top">
                     <a href="<?php echo BASE_URL; ?>/logout" class="nav-link text-danger d-flex align-items-center">

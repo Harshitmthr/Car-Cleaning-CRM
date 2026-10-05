@@ -38,11 +38,25 @@
                             <p class="mb-0 fs-7 text-dark"><i class="bi bi-person"></i> <?php echo htmlspecialchars($job['customer_name']); ?> (<?php echo htmlspecialchars($job['mobile']); ?>)</p>
                             <p class="mb-0 fs-7 text-muted"><i class="bi bi-geo-alt"></i> <?php echo htmlspecialchars($job['address'] ?? 'No address'); ?></p>
                             <p class="mb-0 fs-7 text-primary mt-1 fw-bold"><i class="bi bi-person-badge"></i> Cleaner: <?php echo htmlspecialchars($job['cleaner_name']); ?></p>
+
+                            <?php if (!empty($job['proof_image'])): ?>
+                                <button type="button" class="btn btn-sm btn-outline-primary fs-8 mt-2 py-0 px-2" onclick="window.open('<?php echo BASE_URL . '/' . htmlspecialchars($job['proof_image']); ?>', '_blank')">
+                                    <i class="bi bi-image"></i> View Proof
+                                </button>
+                            <?php endif; ?>
                         </div>
 
-                        <div class="d-grid gap-2">
-                            <button class="btn btn-outline-success btn-sm mt-1" onclick="collectPayment(<?php echo $job['customer_id']; ?>)">
+                        <div class="d-flex gap-2 mt-3">
+                            <button class="btn btn-outline-success btn-sm flex-grow-1" onclick="collectPayment(<?php echo $job['customer_id']; ?>)">
                                 <i class="bi bi-cash"></i> Collect Payment
+                            </button>
+                            <button class="btn btn-outline-secondary btn-sm flex-grow-1" onclick="shareDetails(<?php echo htmlspecialchars(json_encode([
+                                'customer_name' => $job['customer_name'],
+                                'registration' => $job['registration_number'],
+                                'model' => $job['brand'] . ' ' . $job['model'],
+                                'status' => $job['status']
+                            ])); ?>)">
+                                <i class="bi bi-whatsapp"></i> Share Status
                             </button>
                         </div>
                     </div>
@@ -126,5 +140,16 @@ function showQrCode() {
 function collectPayment(customerId) {
     document.getElementById('paymentCustomerId').value = customerId;
     new bootstrap.Modal(document.getElementById('collectPaymentModal')).show();
+}
+
+function shareDetails(jobData) {
+    let text = `*Job Status Update*\n\n`;
+    text += `Customer: ${jobData.customer_name}\n`;
+    text += `Vehicle: ${jobData.registration} (${jobData.model})\n`;
+    text += `Current Status: *${jobData.status}*\n`;
+
+    // Attempt to open WhatsApp via web/app intent
+    const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    window.open(url, '_blank');
 }
 </script>

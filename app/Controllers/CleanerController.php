@@ -51,4 +51,33 @@ class CleanerController extends Controller
             'layout' => 'cleaner' // Native app feel for cleaner
         ]);
     }
+
+    public function attendance(Request $request)
+    {
+        // Enforce cleaner access only
+        if (Application::$app->session->get('user_role') !== 'Cleaner') {
+            $this->redirect('/login');
+        }
+
+        $cleanerId = Application::$app->session->get('user_id');
+        $today = date('Y-m-d');
+
+        // Fetch today's attendance record
+        $sql = "SELECT * FROM attendance WHERE user_id = :uid AND date = :today";
+        $stmt = \app\Models\Attendance::prepare($sql);
+        $stmt->execute([':uid' => $cleanerId, ':today' => $today]);
+        $attendance = $stmt->fetch();
+
+        // Fetch recent history (last 7 days)
+        $historySql = "SELECT * FROM attendance WHERE user_id = :uid ORDER BY date DESC LIMIT 7";
+        $historyStmt = \app\Models\Attendance::prepare($historySql);
+        $historyStmt->execute([':uid' => $cleanerId]);
+        $history = $historyStmt->fetchAll();
+
+        return $this->render('cleaner/attendance', [
+            'attendance' => $attendance,
+            'history' => $history,
+            'layout' => 'cleaner'
+        ]);
+    }
 }

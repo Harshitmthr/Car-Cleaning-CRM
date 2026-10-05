@@ -15,6 +15,8 @@ use app\Controllers\AttendanceController;
 
 Application::$app->router->get('/customers', [CustomerController::class, 'index']);
 Application::$app->router->post('/customers', [CustomerController::class, 'create']);
+Application::$app->router->post('/customers/update', [CustomerController::class, 'update']);
+Application::$app->router->post('/customers/delete', [CustomerController::class, 'delete']);
 
 Application::$app->router->get('/api/jobs/daily', [JobController::class, 'dailyAssignment']);
 Application::$app->router->post('/api/jobs/status', [JobController::class, 'updateStatus']);
@@ -24,6 +26,7 @@ Application::$app->router->post('/daily-operations/assign', [JobController::clas
 Application::$app->router->post('/daily-operations/delete', [JobController::class, 'delete']);
 
 Application::$app->router->post('/api/attendance/check-in', [AttendanceController::class, 'checkIn']);
+Application::$app->router->get('/attendance', [AttendanceController::class, 'index']);
 
 use app\Controllers\WebhookController;
 use app\Controllers\SystemUpdateController;
@@ -43,6 +46,7 @@ use app\Controllers\LocationController;
 // Staff CRUD
 Application::$app->router->get('/staff', [StaffController::class, 'index']);
 Application::$app->router->post('/staff', [StaffController::class, 'create']);
+Application::$app->router->post('/staff/update', [StaffController::class, 'update']);
 Application::$app->router->get('/staff/view', [StaffController::class, 'view']);
 Application::$app->router->post('/staff/delete', [StaffController::class, 'delete']);
 
@@ -50,12 +54,14 @@ Application::$app->router->post('/staff/delete', [StaffController::class, 'delet
 Application::$app->router->get('/packages', [PackageController::class, 'index']);
 Application::$app->router->post('/packages', [PackageController::class, 'create']);
 Application::$app->router->get('/packages/view', [PackageController::class, 'view']);
+Application::$app->router->post('/packages/update', [PackageController::class, 'update']);
 Application::$app->router->post('/packages/delete', [PackageController::class, 'delete']);
 
 // Locations CRUD
 Application::$app->router->get('/locations', [LocationController::class, 'index']);
 Application::$app->router->post('/locations', [LocationController::class, 'create']);
 Application::$app->router->get('/locations/view', [LocationController::class, 'view']);
+Application::$app->router->post('/locations/update', [LocationController::class, 'update']);
 Application::$app->router->post('/locations/delete', [LocationController::class, 'delete']);
 
 use app\Controllers\LeadController;
@@ -80,6 +86,7 @@ Application::$app->router->get('/portal', [CustomerPortalController::class, 'das
 
 // Cleaner Dashboard
 Application::$app->router->get('/cleaner/dashboard', [CleanerController::class, 'dashboard']);
+Application::$app->router->get('/cleaner/attendance', [CleanerController::class, 'attendance']);
 
 // Supervisor Area
 Application::$app->router->get('/supervisor/dashboard', [SupervisorController::class, 'dashboard']);
