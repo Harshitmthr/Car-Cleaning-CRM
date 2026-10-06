@@ -61,7 +61,16 @@ class AttendanceController extends Controller
             $attendance->status = 'Present';
 
             if ($attendance->save()) {
+                if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                    Application::$app->session->setFlash('success', 'Checked in successfully.');
+                    $this->redirect('/cleaner/attendance');
+                }
                 return $this->json(['status' => 'success', 'message' => 'Checked in successfully.']);
+            }
+
+            if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                Application::$app->session->setFlash('error', 'Database error.');
+                $this->redirect('/cleaner/attendance');
             }
             return $this->json(['status' => 'error', 'message' => 'Database error.'], 500);
         }

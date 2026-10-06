@@ -3,23 +3,23 @@
     <p class="text-muted fs-7 mb-0">Record your daily presence.</p>
 </div>
 
-<div class="card shadow-sm border-0 rounded-4 mb-4 text-center py-4">
+<div class="card shadow-sm border-0 rounded-4 mb-4 text-center py-4 max-w-500">
     <div class="card-body">
         <h5 class="fw-bold mb-3"><?php echo date('l, M j, Y'); ?></h5>
         <?php if ($attendance): ?>
-            <?php if ($attendance['check_in_time'] && !$attendance['check_out_time']): ?>
+            <?php if (!empty($attendance['check_in']) && empty($attendance['check_out'])): ?>
                 <div class="text-success mb-3">
                     <i class="bi bi-check-circle-fill fs-1"></i>
                     <h5 class="mt-2">Checked In</h5>
-                    <p class="text-muted fs-7">at <?php echo date('h:i A', strtotime($attendance['check_in_time'])); ?></p>
+                    <p class="text-muted fs-7">at <?php echo date('h:i A', strtotime($attendance['check_in'])); ?></p>
                 </div>
-                <button class="btn btn-warning fw-bold px-4" onclick="triggerAttendance('out')">Mark Check Out</button>
-            <?php elseif ($attendance['check_in_time'] && $attendance['check_out_time']): ?>
+                <button class="btn btn-warning fw-bold px-4" onclick="triggerAttendance('out')" disabled>Check Out (Coming Soon)</button>
+            <?php elseif (!empty($attendance['check_in']) && !empty($attendance['check_out'])): ?>
                 <div class="text-secondary mb-3">
                     <i class="bi bi-calendar-check fs-1"></i>
                     <h5 class="mt-2">Shift Completed</h5>
-                    <p class="text-muted fs-7 mb-0">In: <?php echo date('h:i A', strtotime($attendance['check_in_time'])); ?></p>
-                    <p class="text-muted fs-7">Out: <?php echo date('h:i A', strtotime($attendance['check_out_time'])); ?></p>
+                    <p class="text-muted fs-7 mb-0">In: <?php echo date('h:i A', strtotime($attendance['check_in'])); ?></p>
+                    <p class="text-muted fs-7">Out: <?php echo date('h:i A', strtotime($attendance['check_out'])); ?></p>
                 </div>
             <?php endif; ?>
         <?php else: ?>
@@ -32,10 +32,10 @@
     </div>
 </div>
 
-<div class="mb-3">
+<div class="mb-3 max-w-500">
     <h6 class="fw-bold">Recent History</h6>
 </div>
-<div class="list-group list-group-flush bg-white rounded-4 shadow-sm border-0">
+<div class="list-group list-group-flush bg-white rounded-4 shadow-sm border-0 max-w-500">
     <?php if (empty($history)): ?>
         <div class="list-group-item text-center text-muted py-4 fs-7 border-0">No attendance history found.</div>
     <?php else: ?>
@@ -49,8 +49,8 @@
                         </span>
                     </div>
                     <div class="text-end text-muted fs-8">
-                        <div>In: <span class="fw-bold text-dark"><?php echo $record['check_in_time'] ? date('h:i A', strtotime($record['check_in_time'])) : '--:--'; ?></span></div>
-                        <div>Out: <span class="fw-bold text-dark"><?php echo $record['check_out_time'] ? date('h:i A', strtotime($record['check_out_time'])) : '--:--'; ?></span></div>
+                        <div>In: <span class="fw-bold text-dark"><?php echo !empty($record['check_in']) ? date('h:i A', strtotime($record['check_in'])) : '--:--'; ?></span></div>
+                        <div>Out: <span class="fw-bold text-dark"><?php echo !empty($record['check_out']) ? date('h:i A', strtotime($record['check_out'])) : '--:--'; ?></span></div>
                     </div>
                 </div>
             </div>

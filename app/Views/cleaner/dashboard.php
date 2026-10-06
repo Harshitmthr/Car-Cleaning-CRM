@@ -3,19 +3,23 @@
     <p class="text-muted fs-7 mb-0">Server Time: <span id="serverClock" data-server-time="<?php echo $serverTime; ?>">--:--</span></p>
 </div>
 
-<div class="row g-3">
+<div class="mb-3">
+    <input type="text" id="jobSearch" class="form-control rounded-pill px-4" placeholder="Search by Car Number..." onkeyup="filterJobs()">
+</div>
+
+<div class="row g-3 max-w-500">
     <?php if (empty($jobs)): ?>
         <div class="col-12 text-center py-5">
             <h5 class="text-muted">No jobs assigned for today.</h5>
         </div>
     <?php else: ?>
         <?php foreach ($jobs as $job): ?>
-            <div class="col-12">
+            <div class="col-12 job-card-container">
                 <div class="card shadow-sm border-0 rounded-4">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start mb-2">
                             <div>
-                                <h6 class="fw-bold mb-0 text-dark"><?php echo htmlspecialchars($job['registration_number']); ?></h6>
+                                <h6 class="fw-bold mb-0 text-dark job-car-number"><?php echo htmlspecialchars($job['registration_number']); ?></h6>
                                 <p class="mb-0 text-muted fs-7"><?php echo htmlspecialchars($job['brand'] . ' ' . $job['model']); ?> • <?php echo htmlspecialchars($job['color']); ?></p>
                             </div>
                             <?php
@@ -147,6 +151,20 @@
 </form>
 
 <script>
+function filterJobs() {
+    let input = document.getElementById('jobSearch').value.toLowerCase();
+    let containers = document.querySelectorAll('.job-card-container');
+
+    containers.forEach(container => {
+        let carNumber = container.querySelector('.job-car-number').innerText.toLowerCase();
+        if (carNumber.includes(input)) {
+            container.style.display = "";
+        } else {
+            container.style.display = "none";
+        }
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     const clockEl = document.getElementById('serverClock');
     const serverTimestamp = parseInt(clockEl.getAttribute('data-server-time')) * 1000;

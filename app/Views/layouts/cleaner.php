@@ -12,18 +12,25 @@
     <style>
         body { background-color: #f8f9fa; padding-bottom: 70px; }
         .bottom-nav { position: fixed; bottom: 0; width: 100%; background: #fff; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 1030; }
-        .bottom-nav .nav-link { color: #6c757d; text-align: center; font-size: 0.75rem; padding: 0.5rem 0; }
-        .bottom-nav .nav-link i { font-size: 1.25rem; display: block; margin-bottom: 2px; }
+        .bottom-nav .nav-link { color: #6c757d; text-align: center; font-size: 0.75rem; padding: 0.5rem 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;}
+        .bottom-nav .nav-link i { font-size: 1.4rem; display: block; margin-bottom: 0px; line-height: 1; }
         .bottom-nav .nav-link.active { color: #0066cc; font-weight: bold; }
 
         .cleaner-header { background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.05); padding: 1rem; position: sticky; top: 0; z-index: 1020; }
         .fs-7 { font-size: 0.85rem; }
+        .max-w-500 { max-width: 500px; margin-left: auto; margin-right: auto; }
     </style>
 </head>
 <body>
     <header class="cleaner-header d-flex justify-content-between align-items-center">
         <h5 class="mb-0 fw-bold text-primary">Doorstep Cleaner</h5>
         <div class="d-flex align-items-center">
+            <button class="btn btn-light rounded-circle position-relative p-2 me-2 border-0 bg-transparent" aria-label="Notifications" onclick="alert('No new notifications')">
+                 <i class="bi bi-bell fs-5"></i>
+                 <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
+                    0
+                 </span>
+            </button>
             <span class="badge bg-light text-dark border me-2"><i class="bi bi-person"></i> <?php echo htmlspecialchars(\app\Core\Application::$app->session->get('user_name')); ?></span>
             <a href="<?php echo BASE_URL; ?>/logout" class="text-danger"><i class="bi bi-box-arrow-right fs-5"></i></a>
         </div>

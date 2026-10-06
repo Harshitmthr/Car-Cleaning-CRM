@@ -77,7 +77,7 @@ class CustomerController extends Controller
                 // Now save vehicle if provided
                 if (!empty($data['vehicle_reg'])) {
                     $vehicleData = [
-                        'customer_id' => \app\Core\Application::$app->db->lastInsertId(),
+                        'customer_id' => \app\Core\Application::$app->db->pdo->lastInsertId(),
                         'vehicle_type' => $data['vehicle_type'] ?? '',
                         'brand' => $data['vehicle_brand'] ?? '',
                         'model' => $data['vehicle_model'] ?? '',

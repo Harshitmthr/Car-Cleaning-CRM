@@ -5,6 +5,8 @@
  * Main entry point
  */
 
+date_default_timezone_set('Asia/Kolkata');
+
 // Autoloader setup (simple custom autoloader since no composer is allowed)
 spl_autoload_register(function ($class) {
     // Convert namespace separators to directory separators
