@@ -2,3 +2,9 @@ lib/web-push/vendor/
 .gitignore
 build_update/
 update_v1.1.0.zip
+config.php
+install.lock
+app/*.db
+*.sqlite
+*.sqlite3
+uploads/
