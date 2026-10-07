@@ -26,7 +26,7 @@ class ComplaintController extends CrudController
     {
         $role = \app\Core\Application::$app->session->get('user_role');
         // Customers are allowed to create/mutate their own complaints
-        return in_array($role, ['Admin', 'Manager', 'Customer']);
+        return in_array($role, ['Admin', 'Manager', 'Supervisor', 'Customer']);
     }
 
     public function index(\app\Core\Request $request)
@@ -84,5 +84,15 @@ class ComplaintController extends CrudController
             }
         }
         return true;
+    }
+
+    public function delete(\app\Core\Request $request)
+    {
+        $role = \app\Core\Application::$app->session->get('user_role');
+        if ($role !== 'Admin') {
+            \app\Core\Application::$app->session->setFlash('error', 'Only Admins can delete complaints.');
+            $this->redirect($_SERVER['HTTP_REFERER'] ?? '/complaints');
+        }
+        return parent::delete($request);
     }
 }

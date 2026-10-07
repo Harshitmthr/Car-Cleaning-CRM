@@ -33,23 +33,18 @@ class SettingsController extends Controller
              unset($data['csrf_token']);
 
              // Handle File Uploads (Logos / QR Code)
-             $uploadDir = ROOT_DIR . '/uploads/settings/';
-             if (!is_dir($uploadDir)) {
-                 mkdir($uploadDir, 0755, true);
-             }
-
              foreach (['app_logo', 'payment_qr'] as $fileKey) {
                  if (isset($_FILES[$fileKey]) && $_FILES[$fileKey]['error'] === UPLOAD_ERR_OK) {
-                     $fileName = uniqid() . '-' . basename($_FILES[$fileKey]['name']);
-                     if (move_uploaded_file($_FILES[$fileKey]['tmp_name'], $uploadDir . $fileName)) {
-                         $data[$fileKey] = 'uploads/settings/' . $fileName;
+                     $uploadPath = \app\Helpers\UploadHelper::processImage($_FILES[$fileKey], ROOT_DIR . '/uploads/settings');
+                     if ($uploadPath) {
+                         $data[$fileKey] = $uploadPath;
                      }
                  }
              }
 
              foreach ($data as $key => $value) {
                  // Do not overwrite password-like settings if empty
-                 if (in_array($key, ['smtp_pass', 'vapid_private_key', 'razorpay_webhook_secret', 'cashfree_webhook_secret']) && empty($value)) {
+                 if (in_array($key, ['smtp_pass', 'vapid_private_key', 'razorpay_secret', 'razorpay_webhook_secret', 'cashfree_secret', 'cashfree_webhook_secret']) && empty($value)) {
                      continue;
                  }
                  Setting::set($key, $value);

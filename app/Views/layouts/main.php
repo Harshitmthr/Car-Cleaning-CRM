@@ -21,10 +21,10 @@
         </button>
         <div class="brand fw-bold fs-5 text-primary">CRM Pro</div>
         <div class="actions">
-            <button class="btn btn-light rounded-circle position-relative p-2" aria-label="Notifications">
+            <button class="btn btn-light rounded-circle position-relative p-2" aria-label="Notifications" onclick="alert('No new notifications')">
                  <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
                  <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
-                    3
+                    0
                  </span>
             </button>
         </div>
@@ -36,6 +36,20 @@
         <nav id="sidebarMenu" class="sidebar bg-white shadow-sm flex-column p-3">
             <h6 class="text-uppercase text-muted mb-3 fs-7 fw-bold" style="letter-spacing: 0.5px;">Main Menu</h6>
             <ul class="nav flex-column mb-auto gap-1">
+                <?php if ($currentUserRole === 'Customer'): ?>
+                <li class="nav-item">
+                    <a href="<?php echo BASE_URL; ?>/portal" class="nav-link <?php echo strpos($_SERVER['REQUEST_URI'], '/portal') !== false ? 'active' : ''; ?>">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" class="me-2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                        My Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="<?php echo BASE_URL; ?>/complaints" class="nav-link <?php echo strpos($_SERVER['REQUEST_URI'], '/complaints') !== false ? 'active' : ''; ?>">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" class="me-2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                        My Complaints
+                    </a>
+                </li>
+                <?php else: ?>
                 <li class="nav-item">
                     <a href="<?php echo BASE_URL; ?>/dashboard" class="nav-link <?php echo strpos($_SERVER['REQUEST_URI'], '/dashboard') !== false ? 'active' : ''; ?>">
                         <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" class="me-2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
@@ -49,6 +63,7 @@
                         Leads CRM
                     </a>
                 </li>
+                <?php endif; ?>
                 <?php endif; ?>
                 <li class="nav-item">
                     <a href="<?php echo BASE_URL; ?>/customers" class="nav-link <?php echo strpos($_SERVER['REQUEST_URI'], '/customers') !== false ? 'active' : ''; ?>">
@@ -170,13 +185,15 @@
         document.addEventListener("DOMContentLoaded", function() {
             var ctx = document.getElementById('revenueChart');
             if (ctx) {
+                const chartLabels = window.appChartLabels || ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+                const chartData = window.appChartData || [0, 0, 0, 0, 0, 0];
                 new Chart(ctx, {
                     type: 'line',
                     data: {
-                        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                        labels: chartLabels,
                         datasets: [{
                             label: 'Revenue (₹)',
-                            data: [12000, 19000, 15000, 22000, 18000, 25000, 30000],
+                            data: chartData,
                             borderColor: '#0066cc',
                             backgroundColor: 'rgba(0, 102, 204, 0.1)',
                             borderWidth: 2,

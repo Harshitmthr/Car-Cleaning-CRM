@@ -10,7 +10,7 @@
 
 <div class="card shadow-sm border-0 rounded-4 mb-4">
     <div class="card-body p-0">
-        <div class="table-responsive">
+        <div class="table-responsive table-responsive-cards">
             <table class="table table-hover align-middle mb-0">
                 <thead class="bg-light text-muted fs-7 text-uppercase">
                     <tr>
@@ -30,17 +30,17 @@
                     <?php else: ?>
                         <?php foreach ($jobs as $job): ?>
                             <tr>
-                                <td class="ps-4 py-3 fw-bold text-dark fs-7"><?php echo htmlspecialchars($job['job_date']); ?></td>
-                                <td>
-                                    <div class="fw-bold"><?php echo htmlspecialchars($job['customer_name']); ?></div>
-                                    <div class="text-muted fs-7">#<?php echo htmlspecialchars($job['customer_code']); ?></div>
+                                <td data-label="Date" class="ps-md-4 py-3 fw-bold text-dark fs-7"><?php echo htmlspecialchars($job['job_date']); ?></td>
+                                <td data-label="Customer">
+                                    <div class="fw-bold d-inline-block text-end"><?php echo htmlspecialchars($job['customer_name']); ?>
+                                    <br><span class="text-muted fs-7">#<?php echo htmlspecialchars($job['customer_code']); ?></span></div>
                                 </td>
-                                <td>
-                                    <div class="fw-bold"><?php echo htmlspecialchars($job['registration_number']); ?></div>
-                                    <div class="text-muted fs-7"><?php echo htmlspecialchars($job['model']); ?></div>
+                                <td data-label="Vehicle">
+                                    <div class="fw-bold d-inline-block text-end"><?php echo htmlspecialchars($job['registration_number']); ?>
+                                    <br><span class="text-muted fs-7"><?php echo htmlspecialchars($job['model']); ?></span></div>
                                 </td>
-                                <td><?php echo htmlspecialchars($job['cleaner_name']); ?></td>
-                                <td>
+                                <td data-label="Cleaner"><?php echo htmlspecialchars($job['cleaner_name']); ?></td>
+                                <td data-label="Status">
                                     <?php
                                         $badge = 'bg-secondary';
                                         if ($job['status'] === 'Completed') $badge = 'bg-success';
@@ -49,14 +49,14 @@
                                     <span class="badge <?php echo $badge; ?> rounded-pill px-3 mb-1 d-inline-block"><?php echo htmlspecialchars($job['status']); ?></span>
 
                                     <?php if (!empty($job['proof_image'])): ?>
-                                        <div class="mt-1">
+                                        <div class="mt-1 text-end text-md-start">
                                             <button type="button" class="btn btn-sm btn-outline-primary fs-8 py-0 px-2" onclick="window.open('<?php echo BASE_URL . '/' . htmlspecialchars($job['proof_image']); ?>', '_blank')">
                                                 <i class="bi bi-image"></i> View Proof
                                             </button>
                                         </div>
                                     <?php endif; ?>
                                 </td>
-                                <td class="text-end pe-4">
+                                <td data-label="Actions" class="text-end pe-md-4">
                                     <form method="POST" action="<?php echo BASE_URL; ?>/daily-operations/delete" class="d-inline">
                                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">
                                         <input type="hidden" name="id" value="<?php echo $job['id']; ?>">

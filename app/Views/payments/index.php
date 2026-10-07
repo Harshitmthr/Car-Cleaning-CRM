@@ -63,7 +63,7 @@
 
 <div class="card shadow-sm border-0 rounded-4 mb-4">
     <div class="card-body p-0">
-        <div class="table-responsive">
+        <div class="table-responsive table-responsive-cards">
             <table class="table table-hover align-middle mb-0">
                 <thead class="bg-light text-muted fs-7 text-uppercase">
                     <tr>
@@ -83,11 +83,11 @@
                     <?php else: ?>
                         <?php foreach ($records as $payment): ?>
                             <tr>
-                                <td class="ps-4 py-3 text-muted fs-7"><?php echo date('d M Y, h:i A', strtotime($payment->date)); ?></td>
-                                <td class="font-monospace fs-7"><?php echo htmlspecialchars($payment->internal_txn_id); ?></td>
-                                <td class="fw-bold text-success">₹<?php echo htmlspecialchars($payment->amount); ?></td>
-                                <td><?php echo htmlspecialchars($payment->payment_method); ?></td>
-                                <td>
+                                <td data-label="Date" class="ps-md-4 py-3 text-muted fs-7"><?php echo date('d M Y, h:i A', strtotime($payment->date)); ?></td>
+                                <td data-label="Txn ID" class="font-monospace fs-7"><?php echo htmlspecialchars($payment->internal_txn_id); ?></td>
+                                <td data-label="Amount" class="fw-bold text-success">₹<?php echo htmlspecialchars($payment->amount); ?></td>
+                                <td data-label="Method"><?php echo htmlspecialchars($payment->payment_method); ?></td>
+                                <td data-label="Status">
                                     <?php
                                         $badge = 'bg-secondary';
                                         if ($payment->status === 'Success') $badge = 'bg-success';
@@ -96,8 +96,15 @@
                                     ?>
                                     <span class="badge <?php echo $badge; ?> rounded-pill px-3"><?php echo htmlspecialchars($payment->status); ?></span>
                                 </td>
-                                <td class="text-end pe-4">
-                                    <button class="btn btn-sm btn-light text-primary" onclick="alert('View Receipt')">Receipt</button>
+                                <td data-label="Actions" class="text-end pe-md-4">
+                                    <a href="<?php echo BASE_URL; ?>/payments/receipt?id=<?php echo $payment->id; ?>" class="btn btn-sm btn-outline-primary" target="_blank">Receipt</a>
+                                    <?php if (\app\Core\Application::$app->session->get('user_role') === 'Admin'): ?>
+                                    <form method="POST" action="<?php echo BASE_URL; ?>/payments/delete" class="d-inline ms-1">
+                                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">
+                                        <input type="hidden" name="id" value="<?php echo $payment->id; ?>">
+                                        <button type="submit" class="btn btn-sm btn-light text-danger" onclick="return confirm('Delete this payment?')"><i class="bi bi-trash"></i></button>
+                                    </form>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

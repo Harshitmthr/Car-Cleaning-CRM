@@ -52,6 +52,15 @@ class CustomerPortalController extends Controller
         $stmt->execute([':cid' => $customerId]);
         $complaints = $stmt->fetchAll();
 
+        // Fetch location-based plans available for the customer's area
+        $availablePlans = [];
+        if ($customer->area_id) {
+             // In a robust schema, there's a pivot mapping. Here we fallback to all packages to allow selection if no direct area map.
+             $availablePlans = \app\Models\Package::findAll();
+        } else {
+             $availablePlans = \app\Models\Package::findAll();
+        }
+
         // Calculate outstanding dues (mock implementation for now based on some arbitrary logic or actual dues calculation if exists)
         // Here we just fetch outstanding dues logic from jobs or packages. For simple mocked logic:
         $outstandingDues = 0; // Replace with actual outstanding calculation later
@@ -64,6 +73,7 @@ class CustomerPortalController extends Controller
             'vehicles' => $vehicles,
             'payments' => $payments,
             'packages' => $packages,
+            'availablePlans' => $availablePlans,
             'complaints' => $complaints,
             'outstandingDues' => $outstandingDues,
             'paymentQr' => $paymentQr

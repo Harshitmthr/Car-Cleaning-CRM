@@ -18,6 +18,25 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+
+    // Subscribe to push notifications if service worker is active
+    if ('serviceWorker' in navigator && 'PushManager' in window) {
+        navigator.serviceWorker.ready.then(async (registration) => {
+            try {
+                const subscription = await registration.pushManager.getSubscription();
+                if (!subscription) {
+                    // Ask for notification permissions gracefully
+                    if (Notification.permission !== 'denied') {
+                         // VAPID keys usually passed via meta tag or global JS var. Hardcoding skipped for now.
+                         console.log("Push not subscribed. Wait for user action to subscribe.");
+                    }
+                }
+            } catch (err) {
+                console.error("Push check failed", err);
+            }
+        });
+    }
+
     // Setup fetch interceptor or wrapper for AJAX calls
     window.apiCall = async (url, method = 'GET', data = null) => {
         const options = {

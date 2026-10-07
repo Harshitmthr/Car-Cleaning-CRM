@@ -51,6 +51,11 @@
     </div>
 </div>
 
+<script>
+    window.appChartLabels = <?php echo $chartLabels ?? "[]"; ?>;
+    window.appChartData = <?php echo $chartData ?? "[]"; ?>;
+</script>
+
 <div class="row g-4 mb-4">
     <!-- Chart Container -->
     <div class="col-12 col-lg-8">
@@ -115,7 +120,7 @@
         <h5 class="mb-0 fw-bold">Recent Jobs</h5>
     </div>
     <div class="card-body p-0">
-        <div class="table-responsive">
+        <div class="table-responsive table-responsive-cards">
             <table class="table table-hover align-middle mb-0">
                 <thead class="bg-light text-muted fs-7 text-uppercase">
                     <tr>
@@ -133,15 +138,15 @@
                     <?php else: ?>
                         <?php foreach ($recentJobs as $job): ?>
                             <tr>
-                                <td class="ps-4 py-3">
-                                    <div class="fw-bold text-dark"><?php echo htmlspecialchars($job['customer_name']); ?></div>
-                                    <div class="text-muted fs-7">#<?php echo htmlspecialchars($job['customer_code']); ?></div>
+                                <td data-label="Customer" class="ps-md-4 py-3">
+                                    <div class="fw-bold text-dark d-inline-block text-end"><?php echo htmlspecialchars($job['customer_name']); ?>
+                                    <br><span class="text-muted fs-7">#<?php echo htmlspecialchars($job['customer_code']); ?></span></div>
                                 </td>
-                                <td>
-                                    <div class="fw-bold"><?php echo htmlspecialchars($job['registration_number']); ?></div>
-                                    <div class="text-muted fs-7"><?php echo htmlspecialchars($job['model']); ?></div>
+                                <td data-label="Vehicle">
+                                    <div class="fw-bold d-inline-block text-end"><?php echo htmlspecialchars($job['registration_number']); ?>
+                                    <br><span class="text-muted fs-7"><?php echo htmlspecialchars($job['model']); ?></span></div>
                                 </td>
-                                <td>
+                                <td data-label="Status">
                                     <?php
                                         $badgeClass = 'bg-secondary';
                                         if ($job['status'] === 'Completed') $badgeClass = 'bg-success';
@@ -149,7 +154,7 @@
                                     ?>
                                     <span class="badge <?php echo $badgeClass; ?> rounded-pill px-3"><?php echo htmlspecialchars($job['status']); ?></span>
                                 </td>
-                                <td><?php echo htmlspecialchars($job['cleaner_name']); ?></td>
+                                <td data-label="Assigned To" class="pe-md-4"><?php echo htmlspecialchars($job['cleaner_name']); ?></td>
                             </tr>
                         <?php endforeach; ?>
                     <?php endif; ?>

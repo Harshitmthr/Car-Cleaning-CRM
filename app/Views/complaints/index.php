@@ -79,13 +79,30 @@
                                     ?>
                                     <span class="<?php echo $pClass; ?>"><i class="bi bi-circle-fill fs-7 me-1"></i><?php echo htmlspecialchars($complaint->priority); ?></span>
                                 </td>
-                                <td><span class="badge bg-secondary rounded-pill"><?php echo htmlspecialchars($complaint->status); ?></span></td>
+                                <td>
+                                    <?php
+                                        $sBadge = 'bg-secondary';
+                                        if ($complaint->status === 'Resolved') $sBadge = 'bg-success';
+                                    ?>
+                                    <span class="badge <?php echo $sBadge; ?> rounded-pill"><?php echo htmlspecialchars($complaint->status); ?></span>
+                                </td>
                                 <td class="text-end pe-4">
+                                    <?php if ($complaint->status !== 'Resolved' && in_array(\app\Core\Application::$app->session->get('user_role'), ['Admin', 'Manager', 'Supervisor'])): ?>
+                                        <form method="POST" action="<?php echo BASE_URL; ?>/complaints/update" class="d-inline me-1">
+                                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">
+                                            <input type="hidden" name="id" value="<?php echo $complaint->id; ?>">
+                                            <input type="hidden" name="status" value="Resolved">
+                                            <button type="submit" class="btn btn-sm btn-outline-success">Mark Resolved</button>
+                                        </form>
+                                    <?php endif; ?>
+
+                                    <?php if (\app\Core\Application::$app->session->get('user_role') === 'Admin'): ?>
                                     <form method="POST" action="<?php echo BASE_URL; ?>/complaints/delete" class="d-inline">
                                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">
                                         <input type="hidden" name="id" value="<?php echo $complaint->id; ?>">
                                         <button type="submit" class="btn btn-sm btn-light text-danger" onclick="return confirm('Delete this complaint?')">Delete</button>
                                     </form>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>

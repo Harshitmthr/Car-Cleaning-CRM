@@ -21,7 +21,43 @@ class PaymentController extends CrudController
     protected function getAllowedRoles(): array
     {
         // Admin, Manager, and Supervisor (if enabled) can view payments
-        return ['Admin', 'Manager', 'Supervisor'];
+        return ['Admin', 'Manager', 'Supervisor', 'Customer'];
+    }
+
+    protected function canMutate(): bool
+    {
+        $role = \app\Core\Application::$app->session->get('user_role');
+        // Admin, Managers, and Supervisors can create/mutate payments
+        return in_array($role, ['Admin', 'Manager', 'Supervisor', 'Customer', 'Cleaner']);
+    }
+
+    public function update(\app\Core\Request $request)
+    {
+        $role = \app\Core\Application::$app->session->get('user_role');
+        if (!in_array($role, ['Admin', 'Manager', 'Supervisor'])) {
+            \app\Core\Application::$app->session->setFlash('error', 'Unauthorized to modify payments.');
+            $this->redirect($_SERVER['HTTP_REFERER'] ?? '/payments');
+        }
+        return parent::update($request);
+    }
+
+    public function delete(Request $request)
+    {
+        $role = \app\Core\Application::$app->session->get('user_role');
+        if ($role !== 'Admin') {
+            \app\Core\Application::$app->session->setFlash('error', 'Only Admins can delete payments.');
+            $this->redirect($_SERVER['HTTP_REFERER'] ?? '/payments');
+        }
+        return parent::delete($request);
+    }
+
+    protected function beforeCreate($record, &$data): bool
+    {
+        $record->collected_by = \app\Core\Application::$app->session->get('user_id');
+        if (empty($record->internal_txn_id)) {
+            $record->internal_txn_id = 'TXN-' . time() . '-' . rand(100, 999);
+        }
+        return true;
     }
 
     public function receipt(Request $request)

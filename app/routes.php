@@ -90,6 +90,7 @@ Application::$app->router->get('/cleaner/attendance', [CleanerController::class,
 
 // Supervisor Area
 Application::$app->router->get('/supervisor/dashboard', [SupervisorController::class, 'dashboard']);
+Application::$app->router->get('/supervisor/due-payments', [SupervisorController::class, 'duePayments']);
 
 use app\Controllers\NotificationController;
 use app\Controllers\ComplaintController;

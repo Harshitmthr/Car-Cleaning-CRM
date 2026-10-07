@@ -121,9 +121,31 @@
                             <label class="form-label text-muted small fw-bold">VAPID Private Key</label>
                             <input type="password" name="vapid_private_key" class="form-control" placeholder="••••••••">
                         </div>
+                    </div>
+
+                    <h6 class="fw-bold mt-4 mb-3 border-bottom pb-2">Payment Gateways</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Razorpay Key ID</label>
+                            <input type="text" name="razorpay_key_id" class="form-control" value="<?php echo htmlspecialchars($settings['razorpay_key_id'] ?? ''); ?>">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Razorpay Secret</label>
+                            <input type="password" name="razorpay_secret" class="form-control" placeholder="••••••••">
+                        </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label text-muted small fw-bold">Razorpay Webhook Secret</label>
                             <input type="password" name="razorpay_webhook_secret" class="form-control" placeholder="••••••••">
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Cashfree Client ID</label>
+                            <input type="text" name="cashfree_client_id" class="form-control" value="<?php echo htmlspecialchars($settings['cashfree_client_id'] ?? ''); ?>">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Cashfree Secret</label>
+                            <input type="password" name="cashfree_secret" class="form-control" placeholder="••••••••">
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label text-muted small fw-bold">Cashfree Webhook Secret</label>

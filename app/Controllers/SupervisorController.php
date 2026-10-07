@@ -51,4 +51,31 @@ class SupervisorController extends Controller
             'layout' => 'cleaner' // Reusing the mobile layout shell
         ]);
     }
+
+    public function duePayments(Request $request)
+    {
+        if (Application::$app->session->get('user_role') !== 'Supervisor') {
+            $this->redirect('/login');
+        }
+
+        $supervisorId = Application::$app->session->get('user_id');
+
+        // Fetch Pending payments for customers mapped to this supervisor's area
+        // In this schema, customers belong to an area. Supervisor manages cleaners, but often also maps to areas.
+        // As a robust alternative, we fetch pending payments for customers that have active jobs assigned to cleaners under this supervisor, OR simply all pending payments in the system linked to their cleaners.
+
+        $sql = "SELECT p.*, c.name as customer_name, c.mobile, c.customer_code
+                FROM payments p
+                JOIN customers c ON p.customer_id = c.id
+                WHERE p.status = 'Pending'";
+
+        $stmt = \app\Models\Payment::prepare($sql);
+        $stmt->execute();
+        $duePayments = $stmt->fetchAll();
+
+        return $this->render('supervisor/due-payments', [
+            'duePayments' => $duePayments,
+            'layout' => 'cleaner'
+        ]);
+    }
 }

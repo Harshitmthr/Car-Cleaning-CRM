@@ -1,8 +1,10 @@
 <IfModule mod_rewrite.c>
-    RewriteEngine On
+RewriteEngine On
+RewriteBase /
 
-    # Route all requests to index.php if they are not existing files or directories
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteRule ^(.*)$ index.php?url=$1 [QSA,L]
+# Prevent directory browsing globally
+Options -Indexes
+
+# Prevent executing scripts in uploads
+RewriteRule ^uploads/.*\.php$ - [F,L]
 </IfModule>

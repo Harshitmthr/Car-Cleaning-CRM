@@ -101,7 +101,7 @@
                 <h5 class="modal-title" id="collectPaymentModalLabel">Collect Payment</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form action="<?php echo BASE_URL; ?>/payments/create" method="POST">
+            <form action="<?php echo BASE_URL; ?>/payments" method="POST">
                 <div class="modal-body">
                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">
                     <input type="hidden" name="customer_id" id="paymentCustomerId">

@@ -23,3 +23,28 @@ self.addEventListener('fetch', event => {
         })
     );
 });
+
+// Push notification handling
+self.addEventListener('push', function(event) {
+    if (event.data) {
+        const payload = event.data.json();
+        const title = payload.title || "New Notification";
+        const options = {
+            body: payload.body || "You have a new message.",
+            icon: payload.icon || "/icon-192.png",
+            badge: payload.badge || "/icon-192.png",
+            data: payload.url || "/"
+        };
+
+        event.waitUntil(
+            self.registration.showNotification(title, options)
+        );
+    }
+});
+
+self.addEventListener('notificationclick', function(event) {
+    event.notification.close();
+    event.waitUntil(
+        clients.openWindow(event.notification.data || '/')
+    );
+});

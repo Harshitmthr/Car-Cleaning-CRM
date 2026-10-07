@@ -25,7 +25,7 @@ class PackageController extends CrudController
     protected function beforeCreate($record, &$data): bool
     {
         if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
-            $record->image_url = $this->handleImageUpload($_FILES['image']);
+            $record->image_url = \app\Helpers\UploadHelper::processImage($_FILES['image'], ROOT_DIR . '/uploads/packages');
         }
         return true;
     }
@@ -33,24 +33,8 @@ class PackageController extends CrudController
     protected function beforeUpdate($record, &$data, $previousRecord = null): bool
     {
         if (isset($_FILES['image']) && $_FILES['image']['error'] === UPLOAD_ERR_OK) {
-            $record->image_url = $this->handleImageUpload($_FILES['image']);
+            $record->image_url = \app\Helpers\UploadHelper::processImage($_FILES['image'], ROOT_DIR . '/uploads/packages');
         }
         return true;
-    }
-
-    private function handleImageUpload($file)
-    {
-        $uploadDir = ROOT_DIR . '/uploads/packages/';
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0755, true);
-        }
-
-        $fileName = uniqid() . '-' . basename($file['name']);
-        $destination = $uploadDir . $fileName;
-
-        if (move_uploaded_file($file['tmp_name'], $destination)) {
-            return 'uploads/packages/' . $fileName;
-        }
-        return null;
     }
 }

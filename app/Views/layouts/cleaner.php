@@ -25,7 +25,7 @@
     <header class="cleaner-header d-flex justify-content-between align-items-center">
         <h5 class="mb-0 fw-bold text-primary">Doorstep Cleaner</h5>
         <div class="d-flex align-items-center">
-            <button class="btn btn-light rounded-circle position-relative p-2 me-2 border-0 bg-transparent" aria-label="Notifications" onclick="alert('No new notifications')">
+            <button class="btn btn-light rounded-circle position-relative p-2 me-2 border-0 bg-transparent" aria-label="Notifications" onclick="Notification.requestPermission().then(function(result) { if(result === 'granted'){ alert('Notifications Enabled!'); } })">
                  <i class="bi bi-bell fs-5"></i>
                  <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
                     0
@@ -53,17 +53,30 @@
 
     <!-- Bottom Navigation -->
     <nav class="bottom-nav d-flex justify-content-around">
-        <a href="<?php echo BASE_URL; ?>/cleaner/dashboard" class="nav-link <?php echo strpos($_SERVER['REQUEST_URI'], '/cleaner/dashboard') !== false ? 'active' : ''; ?>">
-            <i class="bi bi-card-checklist"></i>
-            Jobs
-        </a>
-        <a href="<?php echo BASE_URL; ?>/cleaner/attendance" class="nav-link <?php echo strpos($_SERVER['REQUEST_URI'], '/cleaner/attendance') !== false ? 'active' : ''; ?>">
-            <i class="bi bi-camera"></i>
-            Attendance
-        </a>
+        <?php $role = \app\Core\Application::$app->session->get('user_role'); ?>
+        <?php if ($role === 'Supervisor'): ?>
+            <a href="<?php echo BASE_URL; ?>/supervisor/dashboard" class="nav-link <?php echo strpos($_SERVER['REQUEST_URI'], '/supervisor/dashboard') !== false ? 'active' : ''; ?>">
+                <i class="bi bi-card-checklist"></i>
+                Jobs
+            </a>
+            <a href="<?php echo BASE_URL; ?>/supervisor/due-payments" class="nav-link <?php echo strpos($_SERVER['REQUEST_URI'], '/supervisor/due-payments') !== false ? 'active' : ''; ?>">
+                <i class="bi bi-cash-coin"></i>
+                Dues
+            </a>
+        <?php else: ?>
+            <a href="<?php echo BASE_URL; ?>/cleaner/dashboard" class="nav-link <?php echo strpos($_SERVER['REQUEST_URI'], '/cleaner/dashboard') !== false ? 'active' : ''; ?>">
+                <i class="bi bi-card-checklist"></i>
+                Jobs
+            </a>
+            <a href="<?php echo BASE_URL; ?>/cleaner/attendance" class="nav-link <?php echo strpos($_SERVER['REQUEST_URI'], '/cleaner/attendance') !== false ? 'active' : ''; ?>">
+                <i class="bi bi-camera"></i>
+                Attendance
+            </a>
+        <?php endif; ?>
     </nav>
 
     <!-- Bootstrap & App JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="<?php echo BASE_URL; ?>/public/js/app.js"></script>
 </body>
 </html>

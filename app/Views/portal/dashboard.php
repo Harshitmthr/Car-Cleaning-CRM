@@ -77,7 +77,7 @@
                                     <p class="mb-0 text-muted fs-7"><?php echo htmlspecialchars($vehicle['brand'] . ' ' . $vehicle['model']); ?></p>
                                 </div>
                                 <div class="ms-auto">
-                                    <button class="btn btn-sm btn-light">Manage</button>
+                                    <button type="button" class="btn btn-sm btn-light" onclick="editVehicle(<?php echo htmlspecialchars(json_encode($vehicle)); ?>)">Manage</button>
                                 </div>
                             </div>
                         <?php endforeach; ?>
@@ -114,7 +114,7 @@
 <div class="modal fade" id="payNowModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content rounded-4 border-0 shadow">
-            <form method="POST" action="<?php echo BASE_URL; ?>/payments/create">
+            <form method="POST" action="<?php echo BASE_URL; ?>/payments">
                 <div class="modal-header border-bottom-0 pb-0">
                     <h5 class="modal-title fw-bold">Make a Payment</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -214,7 +214,7 @@
         <h5 class="mb-0 fw-bold">Recent Payments</h5>
     </div>
     <div class="card-body p-0">
-        <div class="table-responsive">
+        <div class="table-responsive table-responsive-cards">
             <table class="table table-hover align-middle mb-0">
                 <thead class="bg-light text-muted fs-7 text-uppercase">
                     <tr>
@@ -223,27 +223,28 @@
                         <th>Method</th>
                         <th>Amount</th>
                         <th>Status</th>
+                        <th class="text-end pe-4">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php if (empty($payments)): ?>
                         <tr>
-                            <td colspan="5" class="text-center py-4 text-muted">No recent payments.</td>
+                            <td colspan="6" class="text-center py-4 text-muted">No recent payments.</td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($payments as $payment): ?>
                             <tr>
-                                <td class="ps-4 py-3 text-muted"><?php echo date('M d, Y', strtotime($payment['date'])); ?></td>
-                                <td class="font-monospace fs-7"><?php echo htmlspecialchars($payment['internal_txn_id']); ?></td>
-                                <td><?php echo htmlspecialchars($payment['payment_method']); ?></td>
-                                <td class="fw-bold">₹<?php echo htmlspecialchars($payment['amount']); ?></td>
-                                <td>
+                                <td data-label="Date" class="ps-md-4 py-3 text-muted"><?php echo date('M d, Y', strtotime($payment['date'])); ?></td>
+                                <td data-label="Txn ID" class="font-monospace fs-7"><?php echo htmlspecialchars($payment['internal_txn_id']); ?></td>
+                                <td data-label="Method"><?php echo htmlspecialchars($payment['payment_method']); ?></td>
+                                <td data-label="Amount" class="fw-bold">₹<?php echo htmlspecialchars($payment['amount']); ?></td>
+                                <td data-label="Status">
                                     <?php
                                         $badge = $payment['status'] === 'Success' ? 'bg-success' : 'bg-warning text-dark';
                                     ?>
                                     <span class="badge <?php echo $badge; ?> rounded-pill"><?php echo htmlspecialchars($payment['status']); ?></span>
                                 </td>
-                                <td class="text-end pe-4">
+                                <td data-label="Actions" class="text-end pe-md-4">
                                     <?php if ($payment['status'] === 'Success'): ?>
                                         <a href="<?php echo BASE_URL; ?>/payments/receipt?id=<?php echo $payment['id']; ?>" class="btn btn-sm btn-outline-primary" target="_blank">Receipt</a>
                                     <?php endif; ?>
@@ -257,7 +258,54 @@
     </div>
 </div>
 
+<!-- Edit Vehicle Modal -->
+<div class="modal fade" id="editVehicleModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form id="vehicleForm" method="POST" action="<?php echo BASE_URL; ?>/vehicles/update">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold">Manage Vehicle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">
+                    <input type="hidden" name="id" id="editVehicleId">
+                    <input type="hidden" name="customer_id" value="<?php echo htmlspecialchars($customer->id); ?>">
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Registration Number</label>
+                        <input type="text" name="registration_number" id="editVehicleReg" class="form-control" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Brand</label>
+                            <input type="text" name="brand" id="editVehicleBrand" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted small fw-bold">Model</label>
+                            <input type="text" name="model" id="editVehicleModel" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update Vehicle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 <script>
+function editVehicle(vehicle) {
+    document.getElementById('editVehicleId').value = vehicle.id;
+    document.getElementById('editVehicleReg').value = vehicle.registration_number;
+    document.getElementById('editVehicleBrand').value = vehicle.brand;
+    document.getElementById('editVehicleModel').value = vehicle.model;
+
+    new bootstrap.Modal(document.getElementById('editVehicleModal')).show();
+}
+
 function pinLocation() {
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(

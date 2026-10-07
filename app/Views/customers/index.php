@@ -10,7 +10,7 @@
 
 <div class="card shadow-sm border-0 rounded-4 mb-4">
     <div class="card-body p-0">
-        <div class="table-responsive">
+        <div class="table-responsive table-responsive-cards">
             <table class="table table-hover align-middle mb-0">
                 <thead class="bg-light text-muted fs-7 text-uppercase">
                     <tr>
@@ -30,11 +30,11 @@
                     <?php else: ?>
                         <?php foreach ($records as $customer): ?>
                             <tr>
-                                <td class="ps-4 py-3 fw-bold text-dark fs-7"><?php echo htmlspecialchars($customer->customer_code ?? ''); ?></td>
-                                <td class="fw-bold"><?php echo htmlspecialchars($customer->name ?? ''); ?></td>
-                                <td><?php echo htmlspecialchars($customer->mobile ?? ''); ?></td>
-                                <td class="text-muted fs-7"><?php echo htmlspecialchars($customer->join_date ?? ''); ?></td>
-                                <td>
+                                <td data-label="Code" class="ps-md-4 py-3 fw-bold text-dark fs-7"><?php echo htmlspecialchars($customer->customer_code ?? ''); ?></td>
+                                <td data-label="Name" class="fw-bold"><?php echo htmlspecialchars($customer->name ?? ''); ?></td>
+                                <td data-label="Mobile"><?php echo htmlspecialchars($customer->mobile ?? ''); ?></td>
+                                <td data-label="Joined" class="text-muted fs-7"><?php echo htmlspecialchars($customer->join_date ?? ''); ?></td>
+                                <td data-label="Status">
                                     <?php
                                         $badge = 'bg-secondary';
                                         if ($customer->status === 'Active') $badge = 'bg-success';
@@ -42,7 +42,7 @@
                                     ?>
                                     <span class="badge <?php echo $badge; ?> rounded-pill px-3"><?php echo htmlspecialchars($customer->status ?? ''); ?></span>
                                 </td>
-                                <td class="text-end pe-4">
+                                <td data-label="Actions" class="text-end pe-md-4">
                                     <button class="btn btn-sm btn-outline-primary me-1" onclick="editCustomer(<?php echo htmlspecialchars(json_encode($customer)); ?>)">Edit</button>
                                     <form method="POST" action="<?php echo BASE_URL; ?>/customers/delete" class="d-inline">
                                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">

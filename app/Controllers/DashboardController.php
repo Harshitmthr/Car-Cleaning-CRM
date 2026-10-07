@@ -57,12 +57,28 @@ class DashboardController extends Controller
         $stmt->execute();
         $recentJobs = $stmt->fetchAll();
 
+        // Calculate Revenue Trends for Chart (Last 6 months)
+        $chartLabels = [];
+        $chartData = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $month = date('Y-m', strtotime("-$i months"));
+            $chartLabels[] = date('M', strtotime($month . '-01'));
+
+            $sql = "SELECT SUM(amount) as total FROM payments WHERE status = 'Success' AND date LIKE :month";
+            $stmt = Application::$app->db->pdo->prepare($sql);
+            $stmt->execute([':month' => $month . '%']);
+            $total = $stmt->fetch()['total'] ?? 0;
+            $chartData[] = (float)$total;
+        }
+
         return $this->render('dashboard', [
             'activeCustomers' => $activeCustomers,
             'todaysJobs' => $todaysJobs,
             'pendingJobs' => $pendingJobs,
             'outstandingDues' => number_format((float)$outstandingDues, 2),
-            'recentJobs' => $recentJobs
+            'recentJobs' => $recentJobs,
+            'chartLabels' => json_encode($chartLabels),
+            'chartData' => json_encode($chartData)
         ]);
     }
 }
