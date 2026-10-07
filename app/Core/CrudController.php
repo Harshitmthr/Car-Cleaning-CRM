@@ -43,11 +43,12 @@ abstract class CrudController extends Controller
 
         $modelClass = $this->getModelClass();
 
-        // Exclude soft deleted records if the model supports it
+        // Include soft deleted records if it's admin payments view to show history, otherwise exclude
         $dummy = new $modelClass();
-        if (property_exists($dummy, 'deleted_at')) {
+        if (property_exists($dummy, 'deleted_at') && $this->getModelClass() !== \app\Models\Payment::class) {
             $records = $modelClass::findAll(['deleted_at' => null]);
         } else {
+            // For Payments or models without soft delete, fetch all
             $records = $modelClass::findAll();
         }
 

@@ -11,6 +11,7 @@ class Expense extends Model
     public $amount;
     public $date;
     public $description;
+    public $staff_id;
     public $created_by;
     public $created_at;
 
@@ -22,7 +23,7 @@ class Expense extends Model
     public function attributes(): array
     {
         return [
-            'category', 'amount', 'date', 'description', 'created_by'
+            'category', 'amount', 'date', 'description', 'staff_id', 'created_by'
         ];
     }
 }

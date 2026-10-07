@@ -151,6 +151,11 @@ Application::$app->router->post('/customers/assign-package', [CustomerController
 // Payment Receipt
 Application::$app->router->get('/payments/receipt', [PaymentController::class, 'receipt']);
 
+use app\Controllers\ReportController;
+
+// Reports
+Application::$app->router->get('/reports', [ReportController::class, 'index']);
+
 use app\Controllers\SettingsController;
 
 // Settings

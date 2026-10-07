@@ -18,6 +18,7 @@ class Payment extends Model
     public $date;
     public $collected_by;
     public $created_at;
+    public $deleted_at;
 
     public static function tableName(): string
     {

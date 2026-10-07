@@ -98,12 +98,14 @@
                                 </td>
                                 <td data-label="Actions" class="text-end pe-md-4">
                                     <a href="<?php echo BASE_URL; ?>/payments/receipt?id=<?php echo $payment->id; ?>" class="btn btn-sm btn-outline-primary" target="_blank">Receipt</a>
-                                    <?php if (\app\Core\Application::$app->session->get('user_role') === 'Admin'): ?>
+                                    <?php if (\app\Core\Application::$app->session->get('user_role') === 'Admin' && !$payment->deleted_at): ?>
                                     <form method="POST" action="<?php echo BASE_URL; ?>/payments/delete" class="d-inline ms-1">
                                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">
                                         <input type="hidden" name="id" value="<?php echo $payment->id; ?>">
-                                        <button type="submit" class="btn btn-sm btn-light text-danger" onclick="return confirm('Delete this payment?')"><i class="bi bi-trash"></i></button>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Mark this payment as deleted?')"><i class="bi bi-trash"></i> Delete</button>
                                     </form>
+                                    <?php elseif (\app\Core\Application::$app->session->get('user_role') === 'Admin' && $payment->deleted_at): ?>
+                                        <span class="badge bg-danger bg-opacity-10 text-danger rounded-pill px-3 ms-1">Deleted</span>
                                     <?php endif; ?>
                                 </td>
                             </tr>

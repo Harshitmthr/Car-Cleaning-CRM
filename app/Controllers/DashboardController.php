@@ -16,6 +16,8 @@ class DashboardController extends Controller
             $this->redirect('/login');
         }
 
+        $this->requireAuth(['Admin', 'Manager', 'Supervisor']);
+
         // Fetch real metrics
         $today = date('Y-m-d');
 

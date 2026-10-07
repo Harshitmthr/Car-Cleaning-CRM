@@ -12,7 +12,7 @@
     <style>
         body { background-color: #f8f9fa; padding-bottom: 70px; }
         .bottom-nav { position: fixed; bottom: 0; width: 100%; background: #fff; box-shadow: 0 -2px 10px rgba(0,0,0,0.05); z-index: 1030; }
-        .bottom-nav .nav-link { color: #6c757d; text-align: center; font-size: 0.75rem; padding: 0.5rem 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;}
+        .bottom-nav .nav-link { color: #6c757d; text-align: center; font-size: 0.75rem; padding: 0.5rem 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 80px;}
         .bottom-nav .nav-link i { font-size: 1.4rem; display: block; margin-bottom: 0px; line-height: 1; }
         .bottom-nav .nav-link.active { color: #0066cc; font-weight: bold; }
 

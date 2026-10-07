@@ -13,7 +13,12 @@
                     <h5 class="mt-2">Checked In</h5>
                     <p class="text-muted fs-7">at <?php echo date('h:i A', strtotime($attendance['check_in'])); ?></p>
                 </div>
-                <button class="btn btn-warning fw-bold px-4" onclick="triggerAttendance('out')" disabled>Check Out (Coming Soon)</button>
+                <?php if (isset($canCheckOut) && $canCheckOut): ?>
+                    <button class="btn btn-warning fw-bold px-4" onclick="triggerAttendance('out')">Mark Check Out</button>
+                <?php else: ?>
+                    <div class="alert alert-warning fs-8 py-2">You must complete all assigned cars before checking out. (<?php echo $jobStats['pending'] ?? 0; ?> pending)</div>
+                    <button class="btn btn-warning fw-bold px-4 opacity-50" disabled>Mark Check Out</button>
+                <?php endif; ?>
             <?php elseif (!empty($attendance['check_in']) && !empty($attendance['check_out'])): ?>
                 <div class="text-secondary mb-3">
                     <i class="bi bi-calendar-check fs-1"></i>
@@ -69,26 +74,30 @@
 <script>
 function triggerAttendance(type) {
     document.getElementById('attendanceType').value = type;
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-            (position) => {
-                document.getElementById('attendanceLat').value = position.coords.latitude;
-                document.getElementById('attendanceLng').value = position.coords.longitude;
-                document.getElementById('attendancePhoto').click();
-            },
-            (error) => {
-                alert("GPS location is mandatory to mark attendance. Please enable it in your browser/device settings.");
-            },
-            { enableHighAccuracy: true, maximumAge: 0 }
-        );
-    } else {
-        alert("Geolocation is not supported by this browser.");
-    }
+    // Request camera instantly first
+    document.getElementById('attendancePhoto').click();
 }
 
+// After photo is captured, request GPS and submit
 document.getElementById('attendancePhoto').addEventListener('change', (e) => {
     if (e.target.files.length > 0) {
-        document.getElementById('attendanceForm').submit();
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    document.getElementById('attendanceLat').value = position.coords.latitude;
+                    document.getElementById('attendanceLng').value = position.coords.longitude;
+                    document.getElementById('attendanceForm').submit();
+                },
+                (error) => {
+                    alert("GPS location is mandatory to mark attendance. Please enable it in your browser/device settings.");
+                    e.target.value = ''; // Reset file input
+                },
+                { enableHighAccuracy: true, maximumAge: 0 }
+            );
+        } else {
+            alert("Geolocation is not supported by this browser.");
+            e.target.value = ''; // Reset file input
+        }
     }
 });
 </script>

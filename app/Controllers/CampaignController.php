@@ -24,7 +24,7 @@ class CampaignController extends CrudController
         return ['Admin', 'Manager'];
     }
 
-    protected function beforeCreate($record, $data): bool
+    protected function beforeCreate($record, &$data): bool
     {
         $record->created_by = Application::$app->session->get('user_id');
         $record->status = 'Draft';

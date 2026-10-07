@@ -6,6 +6,21 @@
     <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addExpenseModal">+ Add Expense</button>
 </div>
 
+<script>
+function toggleStaffSelection() {
+    var category = document.getElementById('expenseCategory').value;
+    var staffDiv = document.getElementById('staffSelectionDiv');
+    if (category === 'Salary') {
+        staffDiv.style.display = 'block';
+    } else {
+        staffDiv.style.display = 'none';
+        staffDiv.querySelector('select').value = '';
+    }
+}
+// Init on load
+document.addEventListener('DOMContentLoaded', toggleStaffSelection);
+</script>
+
 <!-- Add Expense Modal -->
 <div class="modal fade" id="addExpenseModal" tabindex="-1">
     <div class="modal-dialog">
@@ -27,7 +42,7 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label text-muted small fw-bold">Category</label>
-                        <select name="category" class="form-select" required>
+                        <select name="category" class="form-select" id="expenseCategory" required onchange="toggleStaffSelection()">
                             <option value="Salary">Salary</option>
                             <option value="Fuel">Fuel</option>
                             <option value="Materials">Cleaning Materials</option>
@@ -39,6 +54,15 @@
                     <div class="mb-3">
                         <label class="form-label text-muted small fw-bold">Description</label>
                         <textarea name="description" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3" id="staffSelectionDiv" style="display:none;">
+                        <label class="form-label text-muted small fw-bold">Link to Staff (for Salary)</label>
+                        <select name="staff_id" class="form-select">
+                            <option value="">Select Staff</option>
+                            <?php foreach (\app\Models\User::findAll(['status' => 'Active']) as $staff): ?>
+                                <option value="<?php echo $staff->id; ?>"><?php echo htmlspecialchars($staff->name . ' (' . $staff->role_name . ')'); ?></option>
+                            <?php endforeach; ?>
+                        </select>
                     </div>
                 </div>
                 <div class="modal-footer border-top-0 pt-0">
@@ -74,7 +98,15 @@
                                 <td class="ps-4 py-3 text-muted"><?php echo htmlspecialchars($expense->date); ?></td>
                                 <td class="fw-bold text-dark"><?php echo htmlspecialchars($expense->category); ?></td>
                                 <td class="fw-bold text-danger">₹<?php echo htmlspecialchars($expense->amount); ?></td>
-                                <td class="text-muted fs-7"><?php echo htmlspecialchars($expense->description); ?></td>
+                                <td class="text-muted fs-7">
+                                    <?php echo htmlspecialchars($expense->description); ?>
+                                    <?php if ($expense->staff_id): ?>
+                                        <?php $staff = \app\Models\User::findOne(['id' => $expense->staff_id]); ?>
+                                        <?php if ($staff): ?>
+                                            <span class="badge bg-secondary text-white ms-1"><?php echo htmlspecialchars($staff->name); ?></span>
+                                        <?php endif; ?>
+                                    <?php endif; ?>
+                                </td>
                                 <td class="text-end pe-4">
                                     <form method="POST" action="<?php echo BASE_URL; ?>/expenses/delete" class="d-inline">
                                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">

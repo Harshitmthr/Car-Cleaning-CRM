@@ -43,6 +43,7 @@
                                     <span class="badge <?php echo $badge; ?> rounded-pill px-3"><?php echo htmlspecialchars($customer->status ?? ''); ?></span>
                                 </td>
                                 <td data-label="Actions" class="text-end pe-md-4">
+                                    <button class="btn btn-sm btn-outline-secondary me-1" onclick="assignPackage(<?php echo $customer->id; ?>)">Assign Package</button>
                                     <button class="btn btn-sm btn-outline-primary me-1" onclick="editCustomer(<?php echo htmlspecialchars(json_encode($customer)); ?>)">Edit</button>
                                     <form method="POST" action="<?php echo BASE_URL; ?>/customers/delete" class="d-inline">
                                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">
@@ -174,9 +175,10 @@ function editCustomer(customer) {
     document.getElementById('customerStatus').value = customer.status || 'Active';
     document.getElementById('customerSubmitBtn').innerText = 'Update Customer';
 
-    // Hide vehicle details for edit customer
-    document.getElementById('vehicleDetailsTitle').style.display = 'none';
-    document.getElementById('vehicleDetailsDiv').style.display = 'none';
+    // Optionally allow adding vehicle on edit
+    document.getElementById('vehicleDetailsTitle').innerText = 'Add New Vehicle (Optional)';
+    document.getElementById('vehicleDetailsTitle').style.display = 'block';
+    document.getElementById('vehicleDetailsDiv').style.display = 'flex';
 
     new bootstrap.Modal(document.getElementById('addCustomerModal')).show();
 }
@@ -190,7 +192,59 @@ document.getElementById('addCustomerModal').addEventListener('hidden.bs.modal', 
     document.getElementById('customerSubmitBtn').innerText = 'Save Customer';
 
     // Show vehicle details for add customer
+    document.getElementById('vehicleDetailsTitle').innerText = 'Vehicle Details (Optional)';
     document.getElementById('vehicleDetailsTitle').style.display = 'block';
     document.getElementById('vehicleDetailsDiv').style.display = 'flex';
 });
+
+function assignPackage(customerId) {
+    // Assuming you have an assign package modal, this would trigger it.
+    // If it doesn't exist yet, we will prompt the user to use the specific feature.
+    alert('Package assignment for customer ' + customerId + ' is accessed via their profile or specific package assignment menu.');
+    // To implement fully: populate a modal with packages and send to /customers/assign-package
+}
+</script>
+
+<!-- Add Package Assignment Modal -->
+<div class="modal fade" id="assignPackageModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form id="assignPackageForm" method="POST" action="<?php echo BASE_URL; ?>/customers/assign-package">
+                <div class="modal-header border-bottom-0 pb-0">
+                    <h5 class="modal-title fw-bold">Assign Package</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">
+                    <input type="hidden" name="customer_id" id="assignPackageCustomerId">
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Package</label>
+                        <select name="package_id" class="form-select" required>
+                            <option value="">Select Package</option>
+                            <?php foreach (\app\Models\Package::findAll() as $pkg): ?>
+                                <option value="<?php echo $pkg->id; ?>"><?php echo htmlspecialchars($pkg->name . ' - ₹' . $pkg->price); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Start Date</label>
+                        <input type="date" name="start_date" class="form-control" value="<?php echo date('Y-m-d'); ?>" required>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 pt-0">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Assign Package</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function assignPackage(customerId) {
+    document.getElementById('assignPackageCustomerId').value = customerId;
+    new bootstrap.Modal(document.getElementById('assignPackageModal')).show();
+}
 </script>

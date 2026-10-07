@@ -89,6 +89,9 @@ class PaymentController extends CrudController
         }
 
         try {
+            if (!defined('FPDF_FONTPATH')) {
+                define('FPDF_FONTPATH', ROOT_DIR . '/lib/font/');
+            }
             require_once $fpdfPath;
 
             $pdf = new \FPDF();

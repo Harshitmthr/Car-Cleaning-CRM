@@ -64,7 +64,6 @@
                     </a>
                 </li>
                 <?php endif; ?>
-                <?php endif; ?>
                 <li class="nav-item">
                     <a href="<?php echo BASE_URL; ?>/customers" class="nav-link <?php echo strpos($_SERVER['REQUEST_URI'], '/customers') !== false ? 'active' : ''; ?>">
                         <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" class="me-2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
@@ -121,6 +120,12 @@
                         Expenses
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a href="<?php echo BASE_URL; ?>/reports" class="nav-link <?php echo strpos($_SERVER['REQUEST_URI'], '/reports') !== false ? 'active' : ''; ?>">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none" class="me-2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                        Reports
+                    </a>
+                </li>
                 <?php endif; ?>
 
                 <h6 class="text-uppercase text-muted mb-2 mt-4 fs-7 fw-bold" style="letter-spacing: 0.5px;">Communication</h6>
@@ -137,6 +142,7 @@
                         Campaigns
                     </a>
                 </li>
+                <?php endif; ?>
                 <?php endif; ?>
 
                 <?php if ($currentUserRole === 'Admin'): ?>

@@ -61,9 +61,25 @@ class CustomerPortalController extends Controller
              $availablePlans = \app\Models\Package::findAll();
         }
 
-        // Calculate outstanding dues (mock implementation for now based on some arbitrary logic or actual dues calculation if exists)
-        // Here we just fetch outstanding dues logic from jobs or packages. For simple mocked logic:
-        $outstandingDues = 0; // Replace with actual outstanding calculation later
+        // Calculate outstanding dues based on package value minus successful payments
+        // We calculate total value of active packages
+        $totalDues = 0;
+        foreach ($packages as $pkg) {
+             // For simplicity, adding package price directly.
+             // Real system might calculate based on months active
+             $totalDues += floatval($pkg['price']);
+        }
+
+        $totalPaid = 0;
+        $sqlPaid = "SELECT SUM(amount) as total FROM payments WHERE customer_id = :cid AND status = 'Success' AND deleted_at IS NULL";
+        $stmtPaid = Payment::prepare($sqlPaid);
+        $stmtPaid->execute([':cid' => $customerId]);
+        $paidResult = $stmtPaid->fetch();
+        if ($paidResult && $paidResult['total']) {
+            $totalPaid = floatval($paidResult['total']);
+        }
+
+        $outstandingDues = max(0, $totalDues - $totalPaid);
 
         $paymentQr = \app\Models\Setting::get('payment_qr');
 

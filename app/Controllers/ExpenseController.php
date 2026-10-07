@@ -27,6 +27,9 @@ class ExpenseController extends CrudController
     {
         // Auto-assign the creator ID from session
         $record->created_by = Application::$app->session->get('user_id');
+        if (empty($record->staff_id)) {
+            $record->staff_id = null;
+        }
         return true;
     }
 }

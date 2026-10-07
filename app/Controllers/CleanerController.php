@@ -74,9 +74,19 @@ class CleanerController extends Controller
         $historyStmt->execute([':uid' => $cleanerId]);
         $history = $historyStmt->fetchAll();
 
+        // Check if all jobs are completed/processed to allow checkout
+        $jobsSql = "SELECT COUNT(*) as total, SUM(CASE WHEN status IN ('Pending', 'In Progress') THEN 1 ELSE 0 END) as pending FROM jobs WHERE cleaner_id = :uid AND job_date = :today";
+        $jobsStmt = Job::prepare($jobsSql);
+        $jobsStmt->execute([':uid' => $cleanerId, ':today' => $today]);
+        $jobStats = $jobsStmt->fetch();
+
+        $canCheckOut = ($jobStats['total'] > 0 && $jobStats['pending'] == 0) || ($jobStats['total'] == 0 && !empty($attendance) && !empty($attendance['check_in']));
+
         return $this->render('cleaner/attendance', [
             'attendance' => $attendance,
             'history' => $history,
+            'canCheckOut' => $canCheckOut,
+            'jobStats' => $jobStats,
             'layout' => 'cleaner'
         ]);
     }

@@ -44,10 +44,17 @@ class JobController extends Controller
             $job->expected_departure_time = $data['expected_departure_time'] ?? null;
             $job->status = 'Pending';
 
-            if ($job->save()) {
-                Application::$app->session->setFlash('success', 'Job assigned successfully.');
+            // Check if vehicle is already assigned for this date
+            $existingJob = Job::findOne(['vehicle_id' => $job->vehicle_id, 'job_date' => $job->job_date]);
+
+            if ($existingJob) {
+                Application::$app->session->setFlash('error', 'This vehicle is already assigned for ' . $job->job_date . '.');
             } else {
-                Application::$app->session->setFlash('error', 'Failed to assign job.');
+                if ($job->save()) {
+                    Application::$app->session->setFlash('success', 'Job assigned successfully.');
+                } else {
+                    Application::$app->session->setFlash('error', 'Failed to assign job.');
+                }
             }
 
             $this->redirect('/daily-operations');

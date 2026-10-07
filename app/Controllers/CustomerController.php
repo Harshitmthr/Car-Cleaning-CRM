@@ -167,6 +167,25 @@ class CustomerController extends Controller
             }
 
             if ($customer->update()) {
+                // If vehicle details are provided during edit, add them
+                if (!empty($data['vehicle_reg'])) {
+                    $vehicleData = [
+                        'customer_id' => $customer->id,
+                        'vehicle_type' => $data['vehicle_type'] ?? '',
+                        'brand' => $data['vehicle_brand'] ?? '',
+                        'model' => $data['vehicle_model'] ?? '',
+                        'registration_number' => $data['vehicle_reg'] ?? '',
+                        'status' => 'Active'
+                    ];
+                    try {
+                        $sql = "INSERT INTO vehicles (customer_id, type, brand, model, registration_number, status) VALUES (:customer_id, :vehicle_type, :brand, :model, :registration_number, :status)";
+                        $stmt = \app\Models\Vehicle::prepare($sql);
+                        $stmt->execute($vehicleData);
+                    } catch (\Exception $e) {
+                        error_log("Failed to save vehicle during customer update: " . $e->getMessage());
+                    }
+                }
+
                 \app\Core\Application::$app->logAudit('Updated', 'Customer', $id, null, $data);
 
                 if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {

@@ -57,11 +57,15 @@
                                     <?php endif; ?>
                                 </td>
                                 <td data-label="Actions" class="text-end pe-md-4">
+                                    <?php if ($job['status'] !== 'Completed' && $job['status'] !== 'Vehicle Cleaned'): ?>
                                     <form method="POST" action="<?php echo BASE_URL; ?>/daily-operations/delete" class="d-inline">
                                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">
                                         <input type="hidden" name="id" value="<?php echo $job['id']; ?>">
                                         <button type="submit" class="btn btn-sm btn-light text-danger" onclick="return confirm('Delete this job assignment?')">Delete</button>
                                     </form>
+                                    <?php else: ?>
+                                        <span class="text-muted fs-8">Locked</span>
+                                    <?php endif; ?>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
