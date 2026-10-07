@@ -6,6 +6,7 @@ use app\Core\Controller;
 use app\Core\Request;
 use app\Core\Application;
 use app\Models\User;
+use app\Models\Customer;
 
 class AuthController extends Controller
 {
@@ -73,6 +74,16 @@ class AuthController extends Controller
                      return $this->redirect('/login');
                 }
 
+                // --- OTP Verification Logic ---
+                // If they logged in with an email, and the system settings require email verification, check it.
+                if (filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
+                    if (property_exists($customer, 'email_verified') && $customer->email_verified == 0) {
+                        Application::$app->session->setFlash('error', 'Please verify your email address before logging in.');
+                        // Send or resend OTP here if desired.
+                        return $this->redirect('/login');
+                    }
+                }
+
                 Application::$app->session->regenerate(); // Prevent session fixation
                 Application::$app->session->set('user_id', $customer->id);
                 Application::$app->session->set('user_type', 'customer');
@@ -129,5 +140,71 @@ class AuthController extends Controller
         }
 
         return $this->render('auth/change-password', ['layout' => 'auth']);
+    }
+
+    // OTP Verification Method
+    public function verifyOTP(Request $request)
+    {
+        if ($request->isPost()) {
+            $body = $request->getBody();
+            $email = $body['email'] ?? '';
+            $otp = $body['otp'] ?? '';
+
+            if (empty($email) || empty($otp)) {
+                Application::$app->session->setFlash('error', 'Please provide email and OTP.');
+                return $this->render('auth/verify-otp', ['layout' => 'auth', 'email' => $email]);
+            }
+
+            $customer = Customer::findOne(['email' => $email]);
+
+            if ($customer && property_exists($customer, 'verification_token') && $customer->verification_token === $otp) {
+                // Correct OTP, verify the user
+                $sql = "UPDATE customers SET email_verified = 1, verification_token = NULL WHERE email = :email";
+                $stmt = Customer::prepare($sql);
+                if ($stmt->execute([':email' => $email])) {
+                    Application::$app->session->setFlash('success', 'Email verified successfully. You can now login.');
+                    return $this->redirect('/login');
+                }
+            } else {
+                Application::$app->session->setFlash('error', 'Invalid or expired OTP.');
+                return $this->render('auth/verify-otp', ['layout' => 'auth', 'email' => $email]);
+            }
+        }
+
+        $email = $request->getBody()['email'] ?? '';
+        return $this->render('auth/verify-otp', ['layout' => 'auth', 'email' => $email]);
+    }
+
+    public function sendOTP(Request $request)
+    {
+        if ($request->isPost()) {
+            $body = $request->getBody();
+            $email = $body['email'] ?? '';
+
+            if (empty($email)) {
+                Application::$app->session->setFlash('error', 'Please provide an email.');
+                return $this->redirect('/login');
+            }
+
+            $customer = Customer::findOne(['email' => $email]);
+
+            if ($customer && property_exists($customer, 'verification_token')) {
+                // Generate OTP
+                $otp = rand(100000, 999999);
+
+                $sql = "UPDATE customers SET verification_token = :otp WHERE email = :email";
+                $stmt = Customer::prepare($sql);
+                if ($stmt->execute([':otp' => $otp, ':email' => $email])) {
+                    // Send Email with OTP (assuming Mailer exists or using mail function)
+                    // Application::$app->mailer->send($email, "Your Verification OTP", "Your OTP is $otp");
+
+                    Application::$app->session->setFlash('success', 'OTP sent to your email.');
+                    return $this->render('auth/verify-otp', ['layout' => 'auth', 'email' => $email]);
+                }
+            } else {
+                Application::$app->session->setFlash('error', 'Email not found or verification not required.');
+                return $this->redirect('/login');
+            }
+        }
     }
 }

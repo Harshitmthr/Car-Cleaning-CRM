@@ -1,10 +1,18 @@
 <IfModule mod_rewrite.c>
 RewriteEngine On
-RewriteBase /
 
-# Prevent directory browsing globally
-Options -Indexes
+# Allow authorization headers for API/webhook calls
+RewriteCond %{HTTP:Authorization} ^(.*)
+RewriteRule .* - [e=HTTP_AUTHORIZATION:%1]
 
-# Prevent executing scripts in uploads
+# Prevent directory browsing is disabled due to strict Hostinger constraints
+# Options -Indexes
+
+# Prevent executing scripts in uploads folder
 RewriteRule ^uploads/.*\.php$ - [F,L]
+
+# Route all requests to index.php if the file or directory does not exist
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php [QSA,L]
 </IfModule>

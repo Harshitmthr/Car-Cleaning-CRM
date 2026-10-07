@@ -8,6 +8,11 @@ Application::$app->router->get('/login', [AuthController::class, 'login']);
 Application::$app->router->post('/login', [AuthController::class, 'login']);
 Application::$app->router->get('/logout', [AuthController::class, 'logout']);
 
+// OTP Routes
+Application::$app->router->get('/verify-otp', [AuthController::class, 'verifyOTP']);
+Application::$app->router->post('/verify-otp', [AuthController::class, 'verifyOTP']);
+Application::$app->router->post('/send-otp', [AuthController::class, 'sendOTP']);
+
 Application::$app->router->get('/dashboard', [DashboardController::class, 'index']);
 use app\Controllers\CustomerController;
 use app\Controllers\JobController;
