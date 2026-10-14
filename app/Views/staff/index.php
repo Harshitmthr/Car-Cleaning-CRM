@@ -107,7 +107,7 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label text-muted small fw-bold">Assigned Area/Locality</label>
-                            <select name="area_id" class="form-select">
+                            <select name="area_id" class="form-select select2-area" style="width: 100%;">
                                 <option value="">Select Area</option>
                                 <?php foreach (\app\Models\Location::findAll() as $area): ?>
                                     <option value="<?php echo $area->id; ?>"><?php echo htmlspecialchars($area->name); ?></option>
@@ -116,7 +116,7 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label text-muted small fw-bold">Assigned Supervisor</label>
-                            <select name="supervisor_id" class="form-select">
+                            <select name="supervisor_id" class="form-select select2-supervisor" style="width: 100%;">
                                 <option value="">None / Self</option>
                                 <?php foreach (\app\Models\User::findAll(['role_id' => 3]) as $supervisor): ?>
                                     <option value="<?php echo $supervisor->id; ?>"><?php echo htmlspecialchars($supervisor->name); ?></option>
@@ -206,6 +206,24 @@ document.addEventListener('DOMContentLoaded', function() {
         form.querySelector('input[name="id"]').value = '';
         modalElement.querySelector('.modal-title').textContent = 'Add New Staff';
         modalElement.querySelector('button[type="submit"]').textContent = 'Save Staff';
+
+        $('.select2-area').val(null).trigger('change');
+        $('.select2-supervisor').val(null).trigger('change');
+    });
+
+    $('#addStaffModal').on('shown.bs.modal', function () {
+        $('.select2-area').select2({
+            theme: 'bootstrap-5',
+            dropdownParent: $('#addStaffModal'),
+            placeholder: 'Search Area',
+            allowClear: true
+        });
+        $('.select2-supervisor').select2({
+            theme: 'bootstrap-5',
+            dropdownParent: $('#addStaffModal'),
+            placeholder: 'Search Supervisor',
+            allowClear: true
+        });
     });
 });
 </script>

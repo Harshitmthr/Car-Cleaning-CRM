@@ -12,12 +12,19 @@ class CustomerController extends Controller
     {
         $this->requireAuth(['Admin', 'Manager', 'Supervisor']);
 
-        $customers = Customer::findAll();
+        // Only fetch non-deleted customers
+        $sql = "SELECT c.*,
+                (SELECT GROUP_CONCAT(p.name SEPARATOR ', ') FROM customer_packages cp JOIN packages p ON cp.package_id = p.id WHERE cp.customer_id = c.id AND cp.status = 'Active') as active_packages
+                FROM customers c
+                WHERE c.status != 'Deleted' OR c.status IS NULL";
+        $stmt = Customer::prepare($sql);
+        $stmt->execute();
+        $customers = $stmt->fetchAll();
 
         // Strip sensitive data before sending via API
         $safeCustomers = array_map(function($customer) {
-            unset($customer->password);
-            return $customer;
+            unset($customer['password']);
+            return (object)$customer;
         }, $customers);
 
         if ($request->isPost() || isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
@@ -81,12 +88,11 @@ class CustomerController extends Controller
                         'vehicle_type' => $data['vehicle_type'] ?? '',
                         'brand' => $data['vehicle_brand'] ?? '',
                         'model' => $data['vehicle_model'] ?? '',
-                        'registration_number' => $data['vehicle_reg'] ?? '',
-                        'status' => 'Active'
+                        'registration_number' => $data['vehicle_reg'] ?? ''
                     ];
 
                     try {
-                        $sql = "INSERT INTO vehicles (customer_id, type, brand, model, registration_number, status) VALUES (:customer_id, :vehicle_type, :brand, :model, :registration_number, :status)";
+                        $sql = "INSERT INTO vehicles (customer_id, type, brand, model, registration_number) VALUES (:customer_id, :vehicle_type, :brand, :model, :registration_number)";
                         $stmt = \app\Models\Vehicle::prepare($sql);
                         $stmt->execute($vehicleData);
                     } catch (\Exception $e) {
@@ -174,11 +180,10 @@ class CustomerController extends Controller
                         'vehicle_type' => $data['vehicle_type'] ?? '',
                         'brand' => $data['vehicle_brand'] ?? '',
                         'model' => $data['vehicle_model'] ?? '',
-                        'registration_number' => $data['vehicle_reg'] ?? '',
-                        'status' => 'Active'
+                        'registration_number' => $data['vehicle_reg'] ?? ''
                     ];
                     try {
-                        $sql = "INSERT INTO vehicles (customer_id, type, brand, model, registration_number, status) VALUES (:customer_id, :vehicle_type, :brand, :model, :registration_number, :status)";
+                        $sql = "INSERT INTO vehicles (customer_id, type, brand, model, registration_number) VALUES (:customer_id, :vehicle_type, :brand, :model, :registration_number)";
                         $stmt = \app\Models\Vehicle::prepare($sql);
                         $stmt->execute($vehicleData);
                     } catch (\Exception $e) {
@@ -217,18 +222,35 @@ class CustomerController extends Controller
                  return $this->json(['error' => 'Missing fields'], 400);
             }
 
-            $sql = "INSERT INTO customer_packages (customer_id, package_id, start_date, assigned_by)
-                    VALUES (:cid, :pid, :sdate, :uid)";
+            $vehicle_id = !empty($data['vehicle_id']) ? $data['vehicle_id'] : null;
+
+            // Optional: check if vehicle already has an active package
+            if ($vehicle_id) {
+                $checkSql = "SELECT id FROM customer_packages WHERE vehicle_id = :vid AND status = 'Active'";
+                $checkStmt = Customer::prepare($checkSql);
+                $checkStmt->execute([':vid' => $vehicle_id]);
+                if ($checkStmt->fetch()) {
+                    if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                        \app\Core\Application::$app->session->setFlash('error', 'This vehicle already has an active package.');
+                        $this->redirect('/customers');
+                    }
+                    return $this->json(['status' => 'error', 'message' => 'Vehicle already has an active package'], 400);
+                }
+            }
+
+            $sql = "INSERT INTO customer_packages (customer_id, package_id, vehicle_id, start_date, assigned_by)
+                    VALUES (:cid, :pid, :vid, :sdate, :uid)";
             $stmt = Customer::prepare($sql);
             try {
                 $stmt->execute([
                     ':cid' => $data['customer_id'],
                     ':pid' => $data['package_id'],
+                    ':vid' => $vehicle_id,
                     ':sdate' => $data['start_date'],
                     ':uid' => \app\Core\Application::$app->session->get('user_id')
                 ]);
 
-                \app\Core\Application::$app->logAudit('Package Assigned', 'Customer', $data['customer_id'], null, $data);
+                \app\Core\Application::$app->logAudit('Assigned Package', 'Customer', $data['customer_id'], null, ['package_id' => $data['package_id'], 'vehicle_id' => $vehicle_id]);
 
                 if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
                      \app\Core\Application::$app->session->setFlash('success', 'Package assigned successfully.');
@@ -264,19 +286,33 @@ class CustomerController extends Controller
 
             $customer = Customer::findOne(['id' => $id]);
             if ($customer) {
-                $sql = "DELETE FROM customers WHERE id = :id";
-                $stmt = Customer::prepare($sql);
-                if ($stmt->execute([':id' => $id])) {
-                    \app\Core\Application::$app->logAudit('Deleted', 'Customer', $id, $customer, null);
+                try {
+                    // Start transaction
+                    $pdo = Customer::prepare("SELECT 1")->closeCursor() ? null : null; // Hack to get PDO if needed, better to use app wide
+
+                    // Actually, soft delete is safer to avoid 500s from foreign keys on jobs/payments/vehicles.
+                    // We will update status to 'Deleted' and soft delete to preserve references.
+                    $sql = "UPDATE customers SET status = 'Deleted', deleted_at = NOW() WHERE id = :id";
+                    $stmt = Customer::prepare($sql);
+
+                    if ($stmt->execute([':id' => $id])) {
+                        \app\Core\Application::$app->logAudit('Deleted', 'Customer', $id, $customer, null);
+                        if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
+                            \app\Core\Application::$app->session->setFlash('success', 'Customer soft-deleted successfully.');
+                            $this->redirect('/customers');
+                        }
+                        return $this->json(['status' => 'success', 'message' => 'Customer soft-deleted']);
+                    }
+                } catch (\PDOException $e) {
                     if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
-                        \app\Core\Application::$app->session->setFlash('success', 'Customer deleted successfully.');
+                        \app\Core\Application::$app->session->setFlash('error', 'Failed to delete customer: ' . $e->getMessage());
                         $this->redirect('/customers');
                     }
-                    return $this->json(['status' => 'success', 'message' => 'Customer deleted']);
+                    return $this->json(['status' => 'error', 'message' => 'Database error: cannot delete due to related records.']);
                 }
             }
             if (!isset($_SERVER['HTTP_X_REQUESTED_WITH'])) {
-                 \app\Core\Application::$app->session->setFlash('error', 'Failed to delete customer.');
+                 \app\Core\Application::$app->session->setFlash('error', 'Customer not found or failed to delete.');
                  $this->redirect('/customers');
             }
             return $this->json(['status' => 'error', 'message' => 'Failed to delete'], 500);

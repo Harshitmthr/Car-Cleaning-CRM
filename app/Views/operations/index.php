@@ -76,6 +76,31 @@
     </div>
 </div>
 
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    $('#assignJobModal').on('shown.bs.modal', function () {
+        $('.select2-customer').select2({
+            theme: 'bootstrap-5',
+            dropdownParent: $('#assignJobModal'),
+            placeholder: 'Search Customer',
+            allowClear: true
+        });
+        $('.select2-vehicle').select2({
+            theme: 'bootstrap-5',
+            dropdownParent: $('#assignJobModal'),
+            placeholder: 'Search Vehicle',
+            allowClear: true
+        });
+        $('.select2-cleaner').select2({
+            theme: 'bootstrap-5',
+            dropdownParent: $('#assignJobModal'),
+            placeholder: 'Search Cleaner',
+            allowClear: true
+        });
+    });
+});
+</script>
+
 <!-- Assign Job Modal -->
 <div class="modal fade" id="assignJobModal" tabindex="-1">
     <div class="modal-dialog">
@@ -90,17 +115,17 @@
 
                     <div class="mb-3">
                         <label class="form-label text-muted small fw-bold">Customer ID</label>
-                        <select name="customer_id" class="form-select" required>
+                        <select name="customer_id" class="form-select select2-customer" style="width: 100%;" required>
                             <option value="">Select Customer</option>
                             <?php foreach (\app\Models\Customer::findAll(['status' => 'Active']) as $customer): ?>
-                                <option value="<?php echo $customer->id; ?>"><?php echo htmlspecialchars($customer->name . ' (' . $customer->customer_code . ')'); ?></option>
+                                <option value="<?php echo $customer->id; ?>"><?php echo htmlspecialchars($customer->name . ' (' . $customer->mobile . ')'); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label text-muted small fw-bold">Vehicle ID</label>
-                        <select name="vehicle_id" class="form-select" required>
+                        <select name="vehicle_id" class="form-select select2-vehicle" style="width: 100%;" required>
                             <option value="">Select Vehicle</option>
                             <?php foreach (\app\Models\Vehicle::findAll() as $vehicle): ?>
                                 <option value="<?php echo $vehicle->id; ?>"><?php echo htmlspecialchars($vehicle->registration_number . ' - ' . $vehicle->model); ?></option>
@@ -110,10 +135,10 @@
 
                     <div class="mb-3">
                         <label class="form-label text-muted small fw-bold">Assigned Cleaner</label>
-                        <select name="cleaner_id" class="form-select" required>
+                        <select name="cleaner_id" class="form-select select2-cleaner" style="width: 100%;" required>
                             <option value="">Select Cleaner</option>
                             <?php foreach (\app\Models\User::findAll(['role_id' => 4, 'status' => 'Active']) as $cleaner): ?>
-                                <option value="<?php echo $cleaner->id; ?>"><?php echo htmlspecialchars($cleaner->name); ?></option>
+                                <option value="<?php echo $cleaner->id; ?>"><?php echo htmlspecialchars($cleaner->name . ' (' . $cleaner->mobile . ')'); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>

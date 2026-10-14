@@ -21,6 +21,7 @@ class Customer extends Model
     public $notes;
     public $join_date;
     public $status;
+    public $deleted_at;
     public $created_at;
 
     public static function tableName(): string
@@ -33,7 +34,7 @@ class Customer extends Model
         return [
             'customer_code', 'name', 'mobile', 'whatsapp', 'email',
             'password', 'address', 'landmark', 'area_id', 'lat',
-            'lng', 'notes', 'join_date', 'status'
+            'lng', 'notes', 'join_date', 'status', 'deleted_at'
         ];
     }
 }

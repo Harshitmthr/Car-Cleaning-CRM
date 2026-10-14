@@ -139,6 +139,14 @@
     </div>
 </div>
 
+<!-- Loading Overlay -->
+<div id="jobLoadingOverlay" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.8); z-index:9999; flex-direction:column; justify-content:center; align-items:center;">
+    <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+    <h5 class="mt-3 text-dark">Processing Image & Location...</h5>
+</div>
+
 <!-- Hidden form for capturing image and GPS -->
 <form id="jobCompletionForm" method="POST" action="<?php echo BASE_URL; ?>/api/jobs/status" enctype="multipart/form-data" style="display:none;">
     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">
@@ -220,31 +228,35 @@ const jobForm = document.getElementById('jobCompletionForm');
 
 function triggerJobCompletion(id) {
     document.getElementById('formJobId').value = id;
-
-    // Check if Geolocation is supported
-    if (navigator.geolocation) {
-        // First get GPS, then trigger camera
-        navigator.geolocation.getCurrentPosition(
-            (position) => {
-                document.getElementById('formLat').value = position.coords.latitude;
-                document.getElementById('formLng').value = position.coords.longitude;
-                // Once GPS is grabbed, open camera
-                fileInput.click();
-            },
-            (error) => {
-                alert("GPS location is mandatory to complete a job. Please enable it.");
-            },
-            { enableHighAccuracy: true, maximumAge: 0 }
-        );
-    } else {
-        alert("Geolocation is not supported by this browser.");
-    }
+    // Trigger camera instantly
+    fileInput.click();
 }
 
-// When a photo is captured, submit the form automatically
+// When image is captured, get GPS and submit automatically
 fileInput.addEventListener('change', (e) => {
     if (e.target.files.length > 0) {
-        jobForm.submit();
+        document.getElementById('jobLoadingOverlay').style.display = 'flex';
+
+        // Check if Geolocation is supported
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    document.getElementById('formLat').value = position.coords.latitude;
+                    document.getElementById('formLng').value = position.coords.longitude;
+                    jobForm.submit();
+                },
+                (error) => {
+                    document.getElementById('jobLoadingOverlay').style.display = 'none';
+                    alert("GPS location is mandatory to complete a job. Please enable it.");
+                    e.target.value = '';
+                },
+                { enableHighAccuracy: true, maximumAge: 0 }
+            );
+        } else {
+            document.getElementById('jobLoadingOverlay').style.display = 'none';
+            alert("Geolocation is not supported by this browser.");
+            e.target.value = '';
+        }
     }
 });
 

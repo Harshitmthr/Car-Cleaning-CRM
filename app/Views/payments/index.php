@@ -21,10 +21,19 @@
                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">
                     <div class="mb-3">
                         <label class="form-label text-muted small fw-bold">Customer</label>
-                        <select name="customer_id" class="form-select" required>
+                        <select name="customer_id" class="form-select select2-customer" required style="width: 100%;">
                             <option value="">Select Customer</option>
-                            <?php foreach (\app\Models\Customer::findAll(['status' => 'Active']) as $customer): ?>
-                                <option value="<?php echo $customer->id; ?>"><?php echo htmlspecialchars($customer->name . ' (' . $customer->customer_code . ')'); ?></option>
+                            <?php
+                                $customers = \app\Models\Customer::findAll(['status' => 'Active']);
+                                foreach ($customers as $customer):
+                                    // Get vehicles to make them searchable as well
+                                    $vehicles = \app\Models\Vehicle::findAll(['customer_id' => $customer->id]);
+                                    $carNumbers = array_map(function($v) { return $v->registration_number; }, $vehicles);
+                                    $carText = !empty($carNumbers) ? ' - ' . implode(', ', $carNumbers) : '';
+                            ?>
+                                <option value="<?php echo $customer->id; ?>">
+                                    <?php echo htmlspecialchars($customer->name . ' (' . $customer->mobile . ')' . $carText); ?>
+                                </option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -60,6 +69,20 @@
         </div>
     </div>
 </div>
+
+<script>
+// Initialize Select2 when the modal is shown
+document.addEventListener('DOMContentLoaded', function() {
+    $('#collectPaymentModal').on('shown.bs.modal', function () {
+        $('.select2-customer').select2({
+            theme: 'bootstrap-5',
+            dropdownParent: $('#collectPaymentModal'),
+            placeholder: 'Search by Name, Mobile or Car Number',
+            allowClear: true
+        });
+    });
+});
+</script>
 
 <div class="card shadow-sm border-0 rounded-4 mb-4">
     <div class="card-body p-0">

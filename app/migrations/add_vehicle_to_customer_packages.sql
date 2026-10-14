@@ -1,0 +1,1 @@
+ALTER TABLE customer_packages ADD COLUMN IF NOT EXISTS vehicle_id INT DEFAULT NULL;

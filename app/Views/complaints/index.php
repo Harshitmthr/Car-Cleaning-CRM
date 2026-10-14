@@ -19,10 +19,10 @@
                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(\app\Core\Application::$app->session->getCsrfToken()); ?>">
                     <div class="mb-3">
                         <label class="form-label text-muted small fw-bold">Customer</label>
-                        <select name="customer_id" class="form-select" required>
+                        <select name="customer_id" class="form-select select2-customer" style="width: 100%;" required>
                             <option value="">Select Customer</option>
                             <?php foreach (\app\Models\Customer::findAll(['status' => 'Active']) as $customer): ?>
-                                <option value="<?php echo $customer->id; ?>"><?php echo htmlspecialchars($customer->name . ' (' . $customer->customer_code . ')'); ?></option>
+                                <option value="<?php echo $customer->id; ?>"><?php echo htmlspecialchars($customer->name . ' (' . $customer->mobile . ')'); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
@@ -47,6 +47,19 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    $('#addComplaintModal').on('shown.bs.modal', function () {
+        $('.select2-customer').select2({
+            theme: 'bootstrap-5',
+            dropdownParent: $('#addComplaintModal'),
+            placeholder: 'Search Customer',
+            allowClear: true
+        });
+    });
+});
+</script>
 
 <div class="card shadow-sm border-0 rounded-4 mb-4">
     <div class="card-body p-0">

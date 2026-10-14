@@ -7,6 +7,17 @@
 </div>
 
 <script>
+document.addEventListener('DOMContentLoaded', function() {
+    $('#addExpenseModal').on('shown.bs.modal', function () {
+        $('.select2-staff').select2({
+            theme: 'bootstrap-5',
+            dropdownParent: $('#addExpenseModal'),
+            placeholder: 'Search by Name or Mobile',
+            allowClear: true
+        });
+    });
+});
+
 function toggleStaffSelection() {
     var category = document.getElementById('expenseCategory').value;
     var staffDiv = document.getElementById('staffSelectionDiv');
@@ -57,10 +68,10 @@ document.addEventListener('DOMContentLoaded', toggleStaffSelection);
                     </div>
                     <div class="mb-3" id="staffSelectionDiv" style="display:none;">
                         <label class="form-label text-muted small fw-bold">Link to Staff (for Salary)</label>
-                        <select name="staff_id" class="form-select">
+                        <select name="staff_id" class="form-select select2-staff" style="width: 100%;">
                             <option value="">Select Staff</option>
                             <?php foreach (\app\Models\User::findAll(['status' => 'Active']) as $staff): ?>
-                                <option value="<?php echo $staff->id; ?>"><?php echo htmlspecialchars($staff->name . ' (' . $staff->role_name . ')'); ?></option>
+                                <option value="<?php echo $staff->id; ?>"><?php echo htmlspecialchars($staff->name . ' (' . $staff->mobile . ' - ' . $staff->role_name . ')'); ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>

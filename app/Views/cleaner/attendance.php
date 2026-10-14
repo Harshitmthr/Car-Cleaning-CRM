@@ -71,6 +71,14 @@
     <input type="file" name="photo" id="attendancePhoto" accept="image/*" capture="user">
 </form>
 
+<!-- Loading Overlay -->
+<div id="attendanceLoading" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.8); z-index:9999; flex-direction:column; justify-content:center; align-items:center;">
+    <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+    <h5 class="mt-3 text-dark">Processing Location & Image...</h5>
+</div>
+
 <script>
 function triggerAttendance(type) {
     document.getElementById('attendanceType').value = type;
@@ -81,6 +89,8 @@ function triggerAttendance(type) {
 // After photo is captured, request GPS and submit
 document.getElementById('attendancePhoto').addEventListener('change', (e) => {
     if (e.target.files.length > 0) {
+        document.getElementById('attendanceLoading').style.display = 'flex';
+
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (position) => {
@@ -89,12 +99,14 @@ document.getElementById('attendancePhoto').addEventListener('change', (e) => {
                     document.getElementById('attendanceForm').submit();
                 },
                 (error) => {
+                    document.getElementById('attendanceLoading').style.display = 'none';
                     alert("GPS location is mandatory to mark attendance. Please enable it in your browser/device settings.");
                     e.target.value = ''; // Reset file input
                 },
                 { enableHighAccuracy: true, maximumAge: 0 }
             );
         } else {
+            document.getElementById('attendanceLoading').style.display = 'none';
             alert("Geolocation is not supported by this browser.");
             e.target.value = ''; // Reset file input
         }

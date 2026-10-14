@@ -17,6 +17,7 @@
                         <th class="ps-4">Code</th>
                         <th>Name</th>
                         <th>Mobile</th>
+                        <th>Packages</th>
                         <th>Joined</th>
                         <th>Status</th>
                         <th class="text-end pe-4">Actions</th>
@@ -25,7 +26,7 @@
                 <tbody>
                     <?php if (empty($records)): ?>
                         <tr>
-                            <td colspan="6" class="text-center py-4 text-muted">No customers found.</td>
+                            <td colspan="7" class="text-center py-4 text-muted">No customers found.</td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($records as $customer): ?>
@@ -33,6 +34,9 @@
                                 <td data-label="Code" class="ps-md-4 py-3 fw-bold text-dark fs-7"><?php echo htmlspecialchars($customer->customer_code ?? ''); ?></td>
                                 <td data-label="Name" class="fw-bold"><?php echo htmlspecialchars($customer->name ?? ''); ?></td>
                                 <td data-label="Mobile"><?php echo htmlspecialchars($customer->mobile ?? ''); ?></td>
+                                <td data-label="Packages" class="text-muted fs-7">
+                                    <?php echo !empty($customer->active_packages) ? htmlspecialchars($customer->active_packages) : '<span class="text-black-50">None</span>'; ?>
+                                </td>
                                 <td data-label="Joined" class="text-muted fs-7"><?php echo htmlspecialchars($customer->join_date ?? ''); ?></td>
                                 <td data-label="Status">
                                     <?php
@@ -229,6 +233,14 @@ function assignPackage(customerId) {
                     </div>
 
                     <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">Vehicle</label>
+                        <select name="vehicle_id" class="form-select" id="assignPackageVehicleId" required>
+                            <option value="">Select Vehicle</option>
+                            <!-- Options populated dynamically -->
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
                         <label class="form-label text-muted small fw-bold">Start Date</label>
                         <input type="date" name="start_date" class="form-control" value="<?php echo date('Y-m-d'); ?>" required>
                     </div>
@@ -245,6 +257,31 @@ function assignPackage(customerId) {
 <script>
 function assignPackage(customerId) {
     document.getElementById('assignPackageCustomerId').value = customerId;
-    new bootstrap.Modal(document.getElementById('assignPackageModal')).show();
+
+    // Fetch customer's vehicles
+    fetch('<?php echo BASE_URL; ?>/api/vehicles?customer_id=' + customerId)
+        .then(response => response.json())
+        .then(data => {
+            const vehicleSelect = document.getElementById('assignPackageVehicleId');
+            vehicleSelect.innerHTML = '<option value="">Select Vehicle</option>';
+            if (data.status === 'success' && data.data.length > 0) {
+                data.data.forEach(vehicle => {
+                    const option = document.createElement('option');
+                    option.value = vehicle.id;
+                    option.textContent = vehicle.registration_number + ' - ' + vehicle.brand;
+                    vehicleSelect.appendChild(option);
+                });
+            } else {
+                const option = document.createElement('option');
+                option.value = "";
+                option.textContent = "No vehicles found. Please add a vehicle first.";
+                vehicleSelect.appendChild(option);
+            }
+            new bootstrap.Modal(document.getElementById('assignPackageModal')).show();
+        })
+        .catch(error => {
+            console.error('Error fetching vehicles:', error);
+            new bootstrap.Modal(document.getElementById('assignPackageModal')).show();
+        });
 }
 </script>

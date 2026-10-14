@@ -22,6 +22,24 @@ class VehicleController extends CrudController
         return ['Admin', 'Manager', 'Supervisor', 'Customer'];
     }
 
+    public function index(\app\Core\Request $request)
+    {
+        $this->requireAuth($this->getAllowedRoles());
+
+        $customer_id = $_GET['customer_id'] ?? null;
+        if ($customer_id) {
+            $records = Vehicle::findAll(['customer_id' => $customer_id]);
+        } else {
+            $records = Vehicle::findAll();
+        }
+
+        if ($request->isPost() || isset($_SERVER['HTTP_X_REQUESTED_WITH']) || $request->getMethod() === 'GET' && strpos($_SERVER['REQUEST_URI'] ?? '', '/api/vehicles') !== false) {
+             return $this->json(['status' => 'success', 'data' => $records]);
+        }
+
+        return $this->render($this->getViewPath() . 'index', ['records' => $records]);
+    }
+
     protected function canMutate(): bool
     {
         $role = \app\Core\Application::$app->session->get('user_role');

@@ -44,6 +44,7 @@ class AuthController extends Controller
                 $user->loadRoleAndPermissions();
                 Application::$app->session->regenerate(); // Prevent session fixation
                 Application::$app->session->set('user_id', $user->id);
+                Application::$app->session->set('user_name', $user->name);
                 Application::$app->session->set('user_type', 'staff');
                 Application::$app->session->set('user_role', $user->role_name);
 
@@ -86,6 +87,7 @@ class AuthController extends Controller
 
                 Application::$app->session->regenerate(); // Prevent session fixation
                 Application::$app->session->set('user_id', $customer->id);
+                Application::$app->session->set('user_name', $customer->name);
                 Application::$app->session->set('user_type', 'customer');
                 Application::$app->session->set('user_role', 'Customer');
 

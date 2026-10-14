@@ -32,6 +32,7 @@ Application::$app->router->post('/daily-operations/delete', [JobController::clas
 
 Application::$app->router->post('/api/attendance/check-in', [AttendanceController::class, 'checkIn']);
 Application::$app->router->get('/attendance', [AttendanceController::class, 'index']);
+Application::$app->router->get('/api/vehicles', [VehicleController::class, 'index']);
 
 use app\Controllers\WebhookController;
 use app\Controllers\SystemUpdateController;

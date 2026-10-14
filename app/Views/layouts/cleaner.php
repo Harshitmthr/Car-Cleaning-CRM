@@ -31,7 +31,7 @@
                     0
                  </span>
             </button>
-            <span class="badge bg-light text-dark border me-2"><i class="bi bi-person"></i> <?php echo htmlspecialchars(\app\Core\Application::$app->session->get('user_name')); ?></span>
+            <span class="badge bg-light text-dark border me-2"><i class="bi bi-person"></i> <?php echo htmlspecialchars(\app\Core\Application::$app->session->get('user_name') ?? 'Staff'); ?></span>
             <a href="<?php echo BASE_URL; ?>/logout" class="text-danger"><i class="bi bi-box-arrow-right fs-5"></i></a>
         </div>
     </header>
